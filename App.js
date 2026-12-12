@@ -1,35 +1,97 @@
 import React, { useState } from 'react';
 import {
   SafeAreaView, ScrollView, Text,
-  TouchableOpacity, View, StyleSheet
+  View, TouchableOpacity, StyleSheet,
+  StatusBar, ActivityIndicator
 } from 'react-native';
+import { deck, calculateEquity } from './poker';
+
+const GOLD = '#D4AF37';
+
+const ranges = {
+  UTG: '77+, AJs+, KQs, AQo+',
+  MP: '55+, ATs+, KJs+, QJs, AJo+, KQo',
+  CO: '22+, A2s+, K9s+, Q9s+, J9s+, T9s, ATo+, KJo+, QJo',
+  BTN: '22+, A2s+, K5s+, Q8s+, J8s+, T8s+, 98s, 87s, A8o+, KTo+, QTo+, JTo',
+  SB: 'Podla stacku a akcie superov',
+  BB: 'Podla raisu a pot odds'
+};
+
+const symbols = {
+  s: '♠', h: '♥', d: '♦', c: '♣'
+};
+
+function cardName(c) {
+  return c[0].replace('T', '10') + symbols[c[1]];
+}
 
 export default function App() {
-  const [position, setPosition] = useState('UTG');
   const [mode, setMode] = useState('PREFLOP');
+  const [position, setPosition] = useState('UTG');
+  const [opponents, setOpponents] = useState(1);
+  const [stage, setStage] = useState(0);
+  const [cards, setCards] = useState([]);
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
-  const ranges = {
-    UTG: '77+, AJs+, KQs, AQo+',
-    MP: '55+, ATs+, KJs+, QJs, AJo+, KQo',
-    CO: '22+, A2s+, K9s+, Q9s+, J9s+, T9s, ATo+, KJo+, QJo',
-    BTN: '22+, A2s+, K5s+, Q8s+, J8s+, T8s+, 98s, 87s, A8o+, KTo+, QTo+, JTo',
-    SB: 'Zavisi od stacku a akcie superov',
-    BB: 'Zavisi od raisu a pot odds'
-  };
+  const needed = mode === 'ALL-IN' ? 2 : 2 + stage;
 
-  const button = (label, active, action) => (
+  function reset() {
+    setCards([]);
+    setResult(null);
+    setError('');
+  }
+
+  function selectCard(c) {
+    if (busy) return;
+    setResult(null);
+    setError('');
+    if (cards.includes(c)) {
+      setCards(cards.filter(x => x !== c));
+    } else if (cards.length < needed) {
+      setCards([...cards, c]);
+    }
+  }
+
+  function calculate() {
+    if (busy || cards.length !== needed) return;
+    setBusy(true);
+    setError('');
+    setResult(null);
+
+    setTimeout(() => {
+      try {
+        const r = calculateEquity(
+          cards.slice(0, 2),
+          cards.slice(2),
+          opponents,
+          3000
+        );
+        setResult(r);
+      } catch (e) {
+        setError(e.message);
+      } finally {
+        setBusy(false);
+      }
+    }, 100);
+  }
+
+  const btn = (label, active, action) => (
     <TouchableOpacity
       key={label}
+      disabled={busy}
       onPress={action}
       style={[s.button, active && s.active]}>
-      <Text style={[s.gold, active && s.dark]}>
-        {label}
-      </Text>
+      <Text style={[
+        s.gold, active && s.dark
+      ]}>{label}</Text>
     </TouchableOpacity>
   );
 
   return (
     <SafeAreaView style={s.screen}>
+      <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={s.body}>
         <Text style={s.logo}>♠</Text>
         <Text style={s.title}>theBOSS</Text>
@@ -37,22 +99,24 @@ export default function App() {
 
         <View style={s.row}>
           {['PREFLOP', 'ALL-IN', 'EQUITY'].map(
-            m => button(m, mode === m,
-              () => setMode(m))
+            m => btn(m, mode === m, () => {
+              setMode(m);
+              reset();
+            })
           )}
         </View>
 
         {mode === 'PREFLOP' ? (
           <View style={s.panel}>
-            <Text style={s.heading}>Vyber poziciu</Text>
+            <Text style={s.heading}>POZICIA</Text>
             <View style={s.row}>
               {Object.keys(ranges).map(
-                p => button(p, position === p,
+                p => btn(p, position === p,
                   () => setPosition(p))
               )}
             </View>
             <Text style={s.heading}>
-              Odporucane kombinacie
+              ODPORUCANE KOMBINACIE
             </Text>
             <Text style={s.result}>
               {ranges[position]}
@@ -64,16 +128,117 @@ export default function App() {
           </View>
         ) : (
           <View style={s.panel}>
-            <Text style={s.heading}>{mode}</Text>
-            <Text style={s.note}>
-              Kalkulacka bude doplnena.
+            <Text style={s.heading}>
+              POCET SUPEROV
             </Text>
+            <View style={s.row}>
+              {Array.from({length: 9}, (_, i) =>
+                btn(String(i + 1),
+                  opponents === i + 1, () => {
+                    setOpponents(i + 1);
+                    setResult(null);
+                  })
+              )}
+            </View>
+
+            {mode === 'EQUITY' && (
+              <View style={s.row}>
+                {[0, 3, 4, 5].map((n, i) =>
+                  btn(
+                    ['PREFLOP', 'FLOP',
+                     'TURN', 'RIVER'][i],
+                    stage === n, () => {
+                      setStage(n);
+                      reset();
+                    }
+                  )
+                )}
+              </View>
+            )}
+
+            <Text style={s.heading}>
+              TVOJE KARTY
+            </Text>
+            <Text style={s.result}>
+              {cards.slice(0, 2).map(cardName)
+                .join('  ') || 'Vyber 2 karty'}
+            </Text>
+
+            {mode === 'EQUITY' && stage > 0 && (
+              <>
+                <Text style={s.heading}>BOARD</Text>
+                <Text style={s.result}>
+                  {cards.slice(2).map(cardName)
+                    .join('  ') || 'Vyber board'}
+                </Text>
+              </>
+            )}
+
+            <Text style={s.note}>
+              Vybrane: {cards.length}/{needed}
+            </Text>
+
+            <View style={s.row}>
+              {deck.map(c => (
+                <TouchableOpacity
+                  key={c}
+                  disabled={busy}
+                  onPress={() => selectCard(c)}
+                  style={[
+                    s.card,
+                    cards.includes(c) && s.selected
+                  ]}>
+                  <Text style={{
+                    fontSize: 16,
+                    fontWeight: 'bold',
+                    color: ['h','d'].includes(c[1])
+                      ? '#C62828' : '#111111'
+                  }}>
+                    {cardName(c)}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <View style={s.row}>
+              {btn('RESET', false, reset)}
+              {btn('VYPOCITAT', true, calculate)}
+            </View>
+
+            {busy && (
+              <ActivityIndicator
+                color={GOLD} size="large" />
+            )}
+
+            {!!error && (
+              <Text style={s.note}>{error}</Text>
+            )}
+
+            {result && (
+              <View style={s.results}>
+                <Text style={s.heading}>VYHRA</Text>
+                <Text style={s.percent}>
+                  {result.win.toFixed(1)} %
+                </Text>
+                <Text style={s.result}>
+                  Remiza: {result.tie.toFixed(1)} %
+                </Text>
+                <Text style={s.result}>
+                  Prehra: {result.loss.toFixed(1)} %
+                </Text>
+                <Text style={s.result}>
+                  Equity: {result.equity.toFixed(1)} %
+                </Text>
+                <Text style={s.note}>
+                  3000 simulacii proti nahodnym kartam.
+                  Vysledok je priblizny.
+                </Text>
+              </View>
+            )}
           </View>
         )}
 
-        <Text style={s.footer}>
-          ♠ ♥ ♣ ♦
-        </Text>
+        <Text style={s.footer}>♠ ♥ ♣ ♦</Text>
         <Text style={s.note}>
           theBOSS Poker PRO | Version 1.0
         </Text>
@@ -83,52 +248,80 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#080808' },
-  body: { padding: 22, paddingTop: 40 },
+  screen: {
+    flex: 1, backgroundColor: '#080808'
+  },
+  body: {
+    padding: 16, paddingTop: 40
+  },
   logo: {
-    color: '#D4AF37', fontSize: 85,
+    color: GOLD, fontSize: 70,
     textAlign: 'center'
   },
   title: {
-    color: '#D4AF37', fontSize: 42,
+    color: GOLD, fontSize: 42,
     fontWeight: 'bold', textAlign: 'center'
   },
   subtitle: {
     color: '#FFFFFF', fontSize: 19,
-    letterSpacing: 7, textAlign: 'center',
-    marginBottom: 30
+    letterSpacing: 6, textAlign: 'center',
+    marginBottom: 25
   },
   row: {
     flexDirection: 'row', flexWrap: 'wrap',
-    justifyContent: 'center', gap: 8
+    justifyContent: 'center',
+    gap: 7, marginVertical: 8
   },
   button: {
-    borderWidth: 1, borderColor: '#D4AF37',
-    borderRadius: 9, padding: 13
+    borderWidth: 1, borderColor: GOLD,
+    borderRadius: 9, padding: 12
   },
-  active: { backgroundColor: '#D4AF37' },
-  gold: { color: '#D4AF37', fontWeight: 'bold' },
+  active: { backgroundColor: GOLD },
+  gold: { color: GOLD, fontWeight: 'bold' },
   dark: { color: '#080808' },
   panel: {
     backgroundColor: '#151515',
-    borderColor: '#D4AF37', borderWidth: 1,
-    borderRadius: 16, padding: 18,
-    marginTop: 25
+    borderColor: GOLD, borderWidth: 1,
+    borderRadius: 16, padding: 14,
+    marginTop: 20
   },
   heading: {
-    color: '#D4AF37', fontSize: 19,
-    fontWeight: 'bold', marginVertical: 18
+    color: GOLD, fontSize: 18,
+    fontWeight: 'bold',
+    marginVertical: 12, textAlign: 'center'
   },
   result: {
-    color: '#FFFFFF', fontSize: 23,
-    lineHeight: 34
+    color: '#FFFFFF', fontSize: 20,
+    lineHeight: 30, textAlign: 'center'
+  },
+  card: {
+    backgroundColor: '#FFFFFF',
+    width: 43, height: 48,
+    borderRadius: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#FFFFFF'
+  },
+  selected: {
+    backgroundColor: GOLD,
+    borderColor: '#FFDF70'
+  },
+  results: {
+    marginTop: 20,
+    borderWidth: 1, borderColor: GOLD,
+    borderRadius: 12, padding: 15
+  },
+  percent: {
+    color: GOLD, fontSize: 48,
+    fontWeight: 'bold', textAlign: 'center'
   },
   note: {
     color: '#AAAAAA', fontSize: 13,
-    textAlign: 'center', marginTop: 20
+    textAlign: 'center', marginVertical: 12
   },
   footer: {
-    color: '#D4AF37', fontSize: 32,
-    textAlign: 'center', marginTop: 35
+    color: GOLD, fontSize: 32,
+    textAlign: 'center', marginTop: 25
   }
 });
