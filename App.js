@@ -13,8 +13,8 @@ const ranges = {
   MP: '55+, ATs+, KJs+, QJs, AJo+, KQo',
   CO: '22+, A2s+, K9s+, Q9s+, J9s+, T9s, ATo+, KJo+, QJo',
   BTN: '22+, A2s+, K5s+, Q8s+, J8s+, T8s+, 98s, 87s, A8o+, KTo+, QTo+, JTo',
-  SB: 'Podla stacku a akcie superov',
-  BB: 'Podla raisu a pot odds'
+  SB: 'Depends on stack size and opponents actions',
+  BB: 'Depends on raise size and pot odds'
 };
 
 const symbols = {
@@ -94,8 +94,8 @@ export default function App() {
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={s.body}>
         <Text style={s.logo}>♠</Text>
-        <Text style={s.title}>theBOSS</Text>
-        <Text style={s.subtitle}>POKER PRO</Text>
+        <Text style={s.title}>THINK</Text>
+<Text style={s.subtitle}>POKER</Text>
 
         <View style={s.row}>
           {['ALL-IN', 'EQUITY', 'PREFLOP'].map(
@@ -108,7 +108,7 @@ export default function App() {
 
         {mode === 'PREFLOP' ? (
           <View style={s.panel}>
-            <Text style={s.heading}>POZICIA</Text>
+            <Text style={s.heading}>POSITION</Text>
             <View style={s.row}>
               {Object.keys(ranges).map(
                 p => btn(p, position === p,
@@ -116,20 +116,20 @@ export default function App() {
               )}
             </View>
             <Text style={s.heading}>
-              ODPORUCANE KOMBINACIE
+              RECOMMENDED HANDS
             </Text>
             <Text style={s.result}>
               {ranges[position]}
             </Text>
             <Text style={s.note}>
-              Orientacne opening ranges.
-              Zohladni stack a akciu superov.
+              Suggested opening ranges.
+              Consider stack size.
             </Text>
           </View>
         ) : (
           <View style={s.panel}>
             <Text style={s.heading}>
-              POCET SUPEROV
+              NUMBER OF OPPONENTS
             </Text>
             <View style={s.row}>
               {Array.from({length: 9}, (_, i) =>
@@ -157,7 +157,7 @@ export default function App() {
             )}
 
             <Text style={s.heading}>
-              TVOJE KARTY
+              YOUR CARDS
             </Text>
             <Text style={s.result}>
               {cards.slice(0, 2).map(cardName)
@@ -175,7 +175,7 @@ export default function App() {
             )}
 
             <Text style={s.note}>
-              Vybrane: {cards.length}/{needed}
+              Choosen: {cards.length}/{needed}
             </Text>
 
             <View style={s.row}>
@@ -216,22 +216,25 @@ export default function App() {
 
             {result && (
               <View style={s.results}>
-                <Text style={s.heading}>VYHRA</Text>
-                <Text style={s.percent}>
-                  {result.win.toFixed(1)} %
+               <Text style={[s.heading, {color: result.win >= 55 ? '#00FF00' : '#FF0000'}]}>WIN</Text>
+<Text style={[s.percent, {color: result.win >= 55 ? '#00FF00' : '#FF0000'}]}>
+  {result.win.toFixed(1)} %
+</Text>
+<Text style={{color: result.win >= 55 ? '#00FF00' : '#FF0000', fontSize: 20, fontWeight: 'bold'}}>
+  Recommendation: {result.win >= 55 ? 'CALL' : 'FOLD'}
+</Text> 
+                <Text style={s.result}>
+                  Tie: {result.tie.toFixed(1)} %
                 </Text>
                 <Text style={s.result}>
-                  Remiza: {result.tie.toFixed(1)} %
-                </Text>
-                <Text style={s.result}>
-                  Prehra: {result.loss.toFixed(1)} %
+                  Loss: {result.loss.toFixed(1)} %
                 </Text>
                 <Text style={s.result}>
                   Equity: {result.equity.toFixed(1)} %
                 </Text>
                 <Text style={s.note}>
-                  3000 simulacii proti nahodnym kartam.
-                  Vysledok je priblizny.
+                  3000 simulation togerher.
+                  Result is approximate
                 </Text>
               </View>
             )}
@@ -240,7 +243,7 @@ export default function App() {
 
         <Text style={s.footer}>♠ ♥ ♣ ♦</Text>
         <Text style={s.note}>
-          theBOSS Poker PRO | Version 1.0
+          thinkPOKER | Version 1.0
         </Text>
       </ScrollView>
     </SafeAreaView>
