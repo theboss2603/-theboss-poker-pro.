@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   SafeAreaView, ScrollView, Text,
   View, TouchableOpacity, StyleSheet,
-  StatusBar, ActivityIndicator
+  StatusBar, ActivityIndicator, Animated
 } from 'react-native';
 import { deck, calculateEquity } from './poker';
 
@@ -42,7 +42,26 @@ useEffect(() => {
   }, 600);
   return () => clearInterval(timer);
 }, []);
-  const needed = mode === 'ALL-IN' ? 2 : 2 + stage;
+const shine = useRef(new Animated.Value(0)).current;
+
+useEffect(() => {
+  const animation = Animated.loop(
+    Animated.sequence([
+      Animated.timing(shine, {
+        toValue: 1,
+        duration: 1500,
+        useNativeDriver: false
+      }),
+      Animated.timing(shine, {
+        toValue: 0,
+        duration: 1500,
+        useNativeDriver: false
+      })
+    ])
+  );
+  animation.start();
+  return () => animation.stop();
+}, [shine]);  const needed = mode === 'ALL-IN' ? 2 : 2 + stage;
 
   function reset() {
     setCards([]);
@@ -100,7 +119,12 @@ useEffect(() => {
     <SafeAreaView style={s.screen}>
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={s.body}>
-        <Text style={s.logo}>♠</Text>
+       <Text style={[s.logo, {
+  color: '#D4AF37',
+  textShadowColor: '#FFD700',
+  textShadowRadius: 12,
+  textShadowOffset: {width: 0, height: 0}
+}]}>{"\u2665\uFE0E"}</Text> 
         <Text style={[s.title, {color: '#D4AF37'}]}>thinkPOKER</Text>
 <Text style={{color: '#FFFFFF', fontSize: 12, textAlign: 'center', marginBottom: 15}}>Know your odds, play with confidence</Text>
  <View style={s.row}>
