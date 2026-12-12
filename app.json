@@ -2,7 +2,13 @@
   "expo": {
     "name": "thinkPOKER ",
     "slug": "theboss-poker-pro",
-    "version": "1.0.1",
+    "version": "1.0.1", 
+"owner": "theboss2603",
+"extra": {
+  "eas": {
+    "projectId": "8fd521ec-7cb0-4ac7-b4d9-245fd7be61ec"
+  }
+},
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "ios": {
