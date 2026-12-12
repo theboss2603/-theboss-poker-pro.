@@ -94,10 +94,9 @@ export default function App() {
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={s.body}>
         <Text style={s.logo}>♠</Text>
-        <Text style={s.title}>THINK</Text>
-<Text style={s.subtitle}>POKER</Text>
-
-        <View style={s.row}>
+        <Text style={[s.title, {color: '#D4AF37'}]}>thinkPOKER</Text>
+<Text style={{color: '#FFFFFF', fontSize: 12, textAlign: 'center', marginBottom: 15}}>Know your odds, play with confidence</Text>
+ <View style={s.row}>
           {['ALL-IN', 'EQUITY', 'PREFLOP'].map(
             m => btn(m, mode === m, () => {
               setMode(m);
@@ -161,7 +160,7 @@ export default function App() {
             </Text>
             <Text style={s.result}>
               {cards.slice(0, 2).map(cardName)
-                .join('  ') || 'Vyber 2 karty'}
+                .join('  ') || 'choose 2 cards'}
             </Text>
 
             {mode === 'EQUITY' && stage > 0 && (
@@ -169,7 +168,7 @@ export default function App() {
                 <Text style={s.heading}>BOARD</Text>
                 <Text style={s.result}>
                   {cards.slice(2).map(cardName)
-                    .join('  ') || 'Vyber board'}
+                    .join('  ') || 'Select board cards'}
                 </Text>
               </>
             )}
@@ -202,7 +201,7 @@ export default function App() {
 
             <View style={s.row}>
               {btn('RESET', false, reset)}
-              {btn('VYPOCITAT', true, calculate)}
+              {btn('CALCULATE', true, calculate)}
             </View>
 
             {busy && (
