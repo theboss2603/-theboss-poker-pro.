@@ -260,19 +260,19 @@ useEffect(() => {
 
             {result && (
               <View style={s.results}>
-               <Text style={[s.heading, {color: result.win >= 66.6 ? '#00FF00' : '#FF0000'}]}>WIN</Text>
-<Text style={[s.percent, {color: result.win >= 66.6 ? '#00FF00' : '#FF0000'}]}>
+               <Text style={[s.heading, {color: result.win >= 60 ? '#00FF00' : '#FF0000'}]}>WIN</Text>
+<Text style={[s.percent, {color: result.win >= 60 ? '#00FF00' : '#FF0000'}]}>
   {result.win.toFixed(1)} %
 </Text>
 <Text style={{
-  color: result.win >= 66.6 ? '#00FF00' : '#FF0000',
+  color: result.win >= 60 ? '#00FF00' : '#FF0000',
   fontSize: 20,
 textAlign: 'center',
 alignSelf: 'center',
   fontWeight: 'bold',
   opacity: blink ? 1 : 0.2
 }}>
-  Recommendation: {result.win >= 66.6 ? 'CALL' : 'FOLD'}
+  Recommendation: {result.win >= 60 ? 'CALL' : 'FOLD'}
 </Text>
                 <Text style={s.result}>
                   Tie: {result.tie.toFixed(1)} %
