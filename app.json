@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "theBOSS Poker PRO",
+    "name": "think POKER ",
     "slug": "theboss-poker-pro",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "ios": {
