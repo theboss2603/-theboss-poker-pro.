@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   SafeAreaView, ScrollView, Text,
   View, TouchableOpacity, StyleSheet,
@@ -34,7 +34,14 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+const [blink, setBlink] = useState(true);
 
+useEffect(() => {
+  const timer = setInterval(() => {
+    setBlink(v => !v);
+  }, 600);
+  return () => clearInterval(timer);
+}, []);
   const needed = mode === 'ALL-IN' ? 2 : 2 + stage;
 
   function reset() {
@@ -219,9 +226,14 @@ export default function App() {
 <Text style={[s.percent, {color: result.win >= 55 ? '#00FF00' : '#FF0000'}]}>
   {result.win.toFixed(1)} %
 </Text>
-<Text style={{color: result.win >= 55 ? '#00FF00' : '#FF0000', fontSize: 20, fontWeight: 'bold'}}>
+<Text style={{
+  color: result.win >= 55 ? '#00FF00' : '#FF0000',
+  fontSize: 20,
+  fontWeight: 'bold',
+  opacity: blink ? 1 : 0.2
+}}>
   Recommendation: {result.win >= 55 ? 'CALL' : 'FOLD'}
-</Text> 
+</Text>
                 <Text style={s.result}>
                   Tie: {result.tie.toFixed(1)} %
                 </Text>
