@@ -121,10 +121,11 @@ useEffect(() => {
       <ScrollView contentContainerStyle={s.body}>
        <Text style={[s.logo, {
   color: '#D4AF37',
+  fontSize: 32,
   textShadowColor: '#FFD700',
-  textShadowRadius: 12,
+  textShadowRadius: 8,
   textShadowOffset: {width: 0, height: 0}
-}]}>{"\u2665\uFE0E"}</Text> 
+}]}>{"\u265B"}</Text>
         <Text style={[s.title, {color: '#D4AF37'}]}>thinkPOKER</Text>
 <Text style={{color: '#FFFFFF', fontSize: 12, textAlign: 'center', marginBottom: 15}}>Know your odds, play with confidence</Text>
  <View style={s.row}>
@@ -246,17 +247,17 @@ useEffect(() => {
 
             {result && (
               <View style={s.results}>
-               <Text style={[s.heading, {color: result.win >= 55 ? '#00FF00' : '#FF0000'}]}>WIN</Text>
-<Text style={[s.percent, {color: result.win >= 55 ? '#00FF00' : '#FF0000'}]}>
+               <Text style={[s.heading, {color: result.win >= 66,6 ? '#00FF00' : '#FF0000'}]}>WIN</Text>
+<Text style={[s.percent, {color: result.win >= 66,6 ? '#00FF00' : '#FF0000'}]}>
   {result.win.toFixed(1)} %
 </Text>
 <Text style={{
-  color: result.win >= 55 ? '#00FF00' : '#FF0000',
+  color: result.win >= 66,6 ? '#00FF00' : '#FF0000',
   fontSize: 20,
   fontWeight: 'bold',
   opacity: blink ? 1 : 0.2
 }}>
-  Recommendation: {result.win >= 55 ? 'CALL' : 'FOLD'}
+  Recommendation: {result.win >= 66,6 ? 'CALL' : 'FOLD'}
 </Text>
                 <Text style={s.result}>
                   Tie: {result.tie.toFixed(1)} %
