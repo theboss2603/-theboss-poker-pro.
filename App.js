@@ -127,6 +127,19 @@ useEffect(() => {
   textShadowOffset: {width: 0, height: 0}
 }]}>{"\u265B"}</Text>
         <Text style={[s.title, {color: '#D4AF37'}]}>thinkPOKER</Text>
+    <Animated.Text style={{
+  fontSize: 13,
+  textAlign: 'center',
+  fontWeight: 'bold',
+  letterSpacing: 2,
+  marginBottom: 8,
+  color: shine.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#D4AF37', '#FFF4B0']
+  })
+}}>
+  your poker angel
+</Animated.Text>
 <Text style={{color: '#FFFFFF', fontSize: 12, textAlign: 'center', marginBottom: 15}}>Know your odds, play with confidence</Text>
  <View style={s.row}>
           {['ALL-IN', 'EQUITY', 'PREFLOP'].map(
@@ -254,6 +267,8 @@ useEffect(() => {
 <Text style={{
   color: result.win >= 66.6 ? '#00FF00' : '#FF0000',
   fontSize: 20,
+textAlign: 'center',
+alignSelf: 'center',
   fontWeight: 'bold',
   opacity: blink ? 1 : 0.2
 }}>
