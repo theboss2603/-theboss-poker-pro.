@@ -26,7 +26,7 @@ function cardName(c) {
 }
 
 export default function App() {
-  const [mode, setMode] = useState('PREFLOP');
+  const [mode, setMode] = useState('ALL IN');
   const [position, setPosition] = useState('UTG');
   const [opponents, setOpponents] = useState(1);
   const [stage, setStage] = useState(0);
