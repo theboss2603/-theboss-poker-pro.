@@ -176,7 +176,7 @@ useEffect(() => {
               NUMBER OF OPPONENTS
             </Text>
             <View style={s.row}>
-              {Array.from({length: 9}, (_, i) =>
+              {Array.from({length: 8}, (_, i) =>
                 btn(String(i + 1),
                   opponents === i + 1, () => {
                     setOpponents(i + 1);
@@ -219,7 +219,7 @@ useEffect(() => {
             )}
 
             <Text style={s.note}>
-              Choosen: {cards.length}/{needed}
+              Selected: {cards.length}/{needed}
             </Text>
 
             <View style={s.row}>
@@ -233,7 +233,7 @@ useEffect(() => {
                     cards.includes(c) && s.selected
                   ]}>
                   <Text style={{
-                    fontSize: 16,
+                    fontSize: 13,
                     fontWeight: 'bold',
                     color: ['h','d'].includes(c[1])
                       ? '#C62828' : '#111111'
@@ -324,11 +324,11 @@ const s = StyleSheet.create({
   row: {
     flexDirection: 'row', flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 7, marginVertical: 8
+    gap: 4, marginVertical: 8
   },
   button: {
     borderWidth: 1, borderColor: GOLD,
-    borderRadius: 9, padding: 12
+    borderRadius: 9, padding: 8
   },
   active: { backgroundColor: GOLD },
   gold: { color: GOLD, fontWeight: 'bold' },
@@ -336,13 +336,13 @@ const s = StyleSheet.create({
   panel: {
     backgroundColor: '#151515',
     borderColor: GOLD, borderWidth: 1,
-    borderRadius: 16, padding: 14,
+    borderRadius: 16, padding: 8,
     marginTop: 20
   },
   heading: {
     color: GOLD, fontSize: 18,
     fontWeight: 'bold',
-    marginVertical: 12, textAlign: 'center'
+    marginVertical: 8, textAlign: 'center'
   },
   result: {
     color: '#FFFFFF', fontSize: 20,
@@ -350,7 +350,7 @@ const s = StyleSheet.create({
   },
   card: {
     backgroundColor: '#FFFFFF',
-    width: 43, height: 48,
+    width: '11%', height: 38,
     borderRadius: 6,
     justifyContent: 'center',
     alignItems: 'center',
