@@ -98,7 +98,7 @@ export default function App() {
         <Text style={s.subtitle}>POKER PRO</Text>
 
         <View style={s.row}>
-          {['PREFLOP', 'ALL-IN', 'EQUITY'].map(
+          {['ALL-IN', 'EQUITY', 'PREFLOP'].map(
             m => btn(m, mode === m, () => {
               setMode(m);
               reset();
