@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "theBOSS Poker PRO",
+    "slug": "theboss-poker-pro",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "com.theboss.pokerpro"
+    },
+    "android": {
+      "package": "com.theboss.pokerpro"
+    }
+  }
+}
