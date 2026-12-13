@@ -146,7 +146,7 @@ useEffect(() => {
   onPress={toggleSound}
   style={{
     position: 'absolute',
-    top: 8,
+    top: 50,
     right: 12,
     zIndex: 99,
     backgroundColor: '#101010',
