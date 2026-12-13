@@ -262,15 +262,16 @@ useEffect(() => {
 
             <View style={{
   alignSelf: 'center',
-  width: 150,
-  height: 23,
-  borderWidth: 1,
-  borderColor: GOLD,
-  borderRadius: 9,
+  width: 210,
+  height: 26,
+  borderRadius: 12,
+  borderWidth: 1.5,
+  borderColor: '#FFD700',
   backgroundColor: '#101010',
   overflow: 'hidden',
   justifyContent: 'center',
-  marginVertical: 2
+  marginVertical: 3,
+  elevation: 5
 }}>
   <View style={{
     position: 'absolute',
@@ -278,19 +279,28 @@ useEffect(() => {
     top: 0,
     bottom: 0,
     width: `${Math.min(100, cards.length / needed * 100)}%`,
+    borderRadius: 10,
     backgroundColor:
-      cards.length >= needed ? '#168F59DD' :
-      cards.length / needed >= 0.8 ? '#83A83CDD' :
-      cards.length / needed >= 0.6 ? '#D4AF37DD' :
-      cards.length / needed >= 0.4 ? '#D9822BDD' :
-      '#B22222DD'
-  }}/>
+      cards.length >= needed ? '#00C853' :
+      cards.length / needed >= 0.8 ? '#FFD700' :
+      cards.length / needed >= 0.6 ? '#FFB800' :
+      cards.length / needed >= 0.4 ? '#FF8C00' :
+      '#D50000'
+  }}>
+    <View style={{
+      height: '45%',
+      backgroundColor: '#FFFFFF55',
+      borderTopLeftRadius: 10,
+      borderTopRightRadius: 10
+    }}/>
+  </View>
   <Text style={{
-    color: '#FFF4B0',
-    fontSize: 11,
+    color: '#FFFFFF',
+    fontSize: 13,
     fontWeight: 'bold',
-    letterSpacing: 1,
-    textAlign: 'center'
+    textAlign: 'center',
+    textShadowColor: '#000000',
+    textShadowRadius: 4
   }}>
     SELECTED: {cards.length}/{needed}
   </Text>
@@ -374,22 +384,47 @@ useEffect(() => {
 
             {result && (
               <View style={s.results}>
-<Text style={[s.percent, {color: result.win >= 64 ? '#00FF00' : '#FF0000'}]}>
+<Animated.Text style={[s.percent, {
+  fontSize: 34,
+  fontWeight: '900',
+  color: shine.interpolate({
+    inputRange: [0, 1],
+    outputRange: result.win > 77
+      ? ['#D4AF37', '#FFFACD']
+      : result.win >= 64
+      ? ['#00C853', '#B5FFCF']
+      : ['#D50000', '#FF8888']
+  }),
+  textShadowColor: result.win > 77
+    ? '#FFD700'
+    : result.win >= 64
+    ? '#00FF66'
+    : '#FF2020',
+  textShadowRadius: 9,
+  textShadowOffset: {width: 0, height: 2}
+}]}>
   {result.win.toFixed(1)} %
-</Text>
-  <Animated.Text style={{
-  color: result.win > 77
-    ? shine.interpolate({
-        inputRange: [0, 1],
-        outputRange: ['#D4AF37', '#FFF4B0']
-      })
-    : result.win >= 64 ? '#00FF00' : '#FF0000',
+</Animated.Text>
+
+<Animated.Text style={{
   fontSize: 17,
-  fontWeight: 'bold',
+  fontWeight: '900',
   textAlign: 'center',
   letterSpacing: 1,
-  textShadowColor: '#D4AF37',
-  textShadowRadius: 5
+  color: shine.interpolate({
+    inputRange: [0, 1],
+    outputRange: result.win > 77
+      ? ['#D4AF37', '#FFFACD']
+      : result.win >= 64
+      ? ['#00C853', '#B5FFCF']
+      : ['#D50000', '#FF8888']
+  }),
+  textShadowColor: result.win > 77
+    ? '#FFD700'
+    : result.win >= 64
+    ? '#00FF66'
+    : '#FF2020',
+  textShadowRadius: 7
 }}>
   {result.win > 77 ? '♛ TOP HAND ♛' :
     result.win >= 64 ? 'YOU SHOULD CALL' :
