@@ -748,7 +748,17 @@ textShadowOffset: {width: 0, height: 0},
 }}>
   <TouchableOpacity
     onPress={reset}
-    style={{padding: 14}}>
+    style={{
+  padding: 14,
+  borderRadius: 12,
+  borderWidth: 3,
+  borderTopColor: '#FFF8C6',
+  borderLeftColor: '#FFE680',
+  borderRightColor: '#B8860B',
+  borderBottomColor: '#805000',
+  borderBottomWidth: 7,
+  backgroundColor: '#FFD700'
+}}>
     <Text style={{
       color: '#080808',
       fontWeight: '900',
@@ -864,10 +874,17 @@ selected: {
   borderBottomColor: '#806000'
 },
   results: {
-    marginTop: 5,
-    borderWidth: 1, borderColor: GOLD,
-    borderRadius: 12, padding: 6
-  },
+  marginTop: 5,
+  borderWidth: 3,
+  borderColor: '#FFD700',
+  borderRadius: 12,
+  padding: 6,
+  shadowColor: '#FFD700',
+  shadowOpacity: 1,
+  shadowRadius: 18,
+  shadowOffset: {width: 0, height: 0},
+  elevation: 15
+},
   percent: {
     color: GOLD, fontSize: 27,
     fontWeight: 'bold', textAlign: 'center'
