@@ -5,7 +5,7 @@ import {
   StatusBar, ActivityIndicator, Animated,
   ImageBackground, Modal
 } from 'react-native';
-import { deck, calculateEquity } from './poker';
+import { deck, calculateEquity, bestHand } from './poker';
 import { useAudioPlayer } from 'expo-audio';
 const GOLD = '#D4AF37';
 
@@ -526,7 +526,38 @@ textShadowOffset: {width: 0, height: 0},
            result.win >= 64 ? 'YOU SHOULD CALL' :
            'YOU SHOULD FOLD'}
         </Animated.Text>
+<Text style={{
+  color: '#D4AF37',
+  fontSize: 12,
+  fontWeight: 'bold',
+  letterSpacing: 2,
+  marginTop: 18
+}}>YOUR HAND</Text>
 
+<View style={{
+  flexDirection: 'row',
+  justifyContent: 'center',
+  marginTop: 8
+}}>
+  {bestHand(cards).map(c => (
+    <View key={c} style={{
+      backgroundColor: '#FFFDF5',
+      borderColor: '#D4AF37',
+      borderWidth: 2,
+      borderRadius: 8,
+      padding: 6,
+      margin: 2,
+      elevation: 5
+    }}>
+      <Text style={{
+        fontSize: 17,
+        fontWeight: '900',
+        color: ['h', 'd'].includes(c[1])
+          ? '#C62828' : '#101010'
+      }}>{cardName(c)}</Text>
+    </View>
+  ))}
+</View>
         <Text style={{
           color: '#FFFDF5',
           fontSize: 14,
