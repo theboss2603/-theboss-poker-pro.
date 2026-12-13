@@ -133,14 +133,21 @@ useEffect(() => {
   >
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={s.body}>
-       <Text style={[s.logo, {
-  color: '#D4AF37',
-  fontSize: 32,
-  textShadowColor: '#FFD700',
-  textShadowRadius: 8,
-  textShadowOffset: {width: 0, height: 0}
-}]}>{"\u265B"}</Text>
-        <Text style={[s.title, {color: '#D4AF37'}]}>thinkPOKER</Text>
+       <Animated.Text style={[s.title, {
+  fontSize: 36,
+  fontWeight: '900',
+  letterSpacing: 1,
+  marginTop: 40,
+  color: shine.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#D4AF37', '#FFF4B0']
+  }),
+  textShadowColor: '#B8860B',
+  textShadowRadius: 6,
+  textShadowOffset: {width: 1, height: 3}
+}]}>
+  thinkPOKER
+</Animated.Text>
     <Animated.Text style={{
   fontSize: 13,
   textAlign: 'center',
@@ -232,8 +239,22 @@ useEffect(() => {
               </>
             )}
 
-            <Text style={s.note}>
-              Selected: {cards.length}/{needed}
+            <Text style={{
+  color: '#FFD700',
+  fontSize: 11,
+  fontWeight: 'bold',
+  letterSpacing: 1,
+  textAlign: 'center',
+  alignSelf: 'center',
+  backgroundColor: '#101010',
+  borderColor: '#D4AF37',
+  borderWidth: 1,
+  borderRadius: 8,
+  paddingHorizontal: 12,
+  paddingVertical: 2,
+  marginVertical: 2
+}}>
+              SELECTED: {cards.length}/{needed}
             </Text>
  <View style={s.row}>
             {deck.map(c => (
@@ -318,7 +339,6 @@ useEffect(() => {
 {[
   ['TIE', result.tie, '#FFFFFF'],
   ['LOSS', result.loss, '#FF4444'],
-  ['EQUITY', result.equity, '#00FF66']
 ].map(([label, value, color]) => (
   <View key={label} style={{
     flexDirection: 'row',
