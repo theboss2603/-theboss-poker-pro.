@@ -36,7 +36,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 const [blink, setBlink] = useState(true);
-const player = useAudioPlayer(require('./Dolný Lieskov 1293 2.m4a'));
+const player = useAudioPlayer(require('./intro.m4a'));
 
 useEffect(() => {
   player.play();
