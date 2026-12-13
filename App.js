@@ -102,18 +102,26 @@ useEffect(() => {
       }
     }, 100);
   }
-
   const btn = (label, active, action) => (
+  <Animated.View key={label} style={[
+    s.button,
+    active && s.active,
+    active && {
+      backgroundColor: shine.interpolate({
+        inputRange: [0, 1],
+        outputRange: ['#D4AF37', '#FFF4B0']
+      })
+    }
+  ]}>
     <TouchableOpacity
-      key={label}
       disabled={busy}
-      onPress={action}
-      style={[s.button, active && s.active]}>
+      onPress={action}>
       <Text style={[
         s.gold, active && s.dark
       ]}>{label}</Text>
     </TouchableOpacity>
-  );
+  </Animated.View>
+);
 
   return (
     <SafeAreaView style={s.screen}>
@@ -221,27 +229,37 @@ useEffect(() => {
             <Text style={s.note}>
               Selected: {cards.length}/{needed}
             </Text>
-
-            <View style={s.row}>
-              {deck.map(c => (
-                <TouchableOpacity
-                  key={c}
-                  disabled={busy}
-                  onPress={() => selectCard(c)}
-                  style={[
-                    s.card,
-                    cards.includes(c) && s.selected
-                  ]}>
-                  <Text style={{
-                    fontSize: 13,
-                    fontWeight: 'bold',
-                    color: ['h','d'].includes(c[1])
-                      ? '#C62828' : '#111111'
-                  }}>
-                    {cardName(c)}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+ <View style={s.row}>
+            {deck.map(c => (
+  <Animated.View
+    key={c}
+    style={[
+      s.card,
+      cards.includes(c) && s.selected,
+      cards.includes(c) && {
+        backgroundColor: shine.interpolate({
+          inputRange: [0, 1],
+          outputRange: ['#D4AF37', '#FFF4B0']
+        })
+      }
+    ]}>
+    <TouchableOpacity
+      disabled={busy}
+      onPress={() => selectCard(c)}
+      style={{width: '100%', height: '100%',
+        justifyContent: 'center',
+        alignItems: 'center'}}>
+      <Text style={{
+        fontSize: 13,
+        fontWeight: 'bold',
+        color: ['h','d'].includes(c[1])
+          ? '#C62828' : '#111111'
+      }}>
+        {cardName(c)}
+      </Text>
+    </TouchableOpacity>
+  </Animated.View>
+))}
             </View>
 
             <View style={s.row}>
