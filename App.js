@@ -324,14 +324,14 @@ const s = StyleSheet.create({
     flex: 1, backgroundColor: '#080808'
   },
   body: {
-    padding: 16, paddingTop: 40
+    padding: 10, paddingTop: 30
   },
   logo: {
     color: GOLD, fontSize: 70,
     textAlign: 'center'
   },
   title: {
-    color: GOLD, fontSize: 42,
+    color: GOLD, fontSize: 34,
     fontWeight: 'bold', textAlign: 'center'
   },
   subtitle: {
@@ -342,11 +342,11 @@ const s = StyleSheet.create({
   row: {
     flexDirection: 'row', flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 4, marginVertical: 8
+    gap: 4, marginVertical: 3
   },
   button: {
     borderWidth: 1, borderColor: GOLD,
-    borderRadius: 9, padding: 8
+    borderRadius: 9, padding: 6
   },
   active: { backgroundColor: GOLD },
   gold: { color: GOLD, fontWeight: 'bold' },
@@ -354,21 +354,21 @@ const s = StyleSheet.create({
   panel: {
     backgroundColor: '#151515',
     borderColor: GOLD, borderWidth: 1,
-    borderRadius: 16, padding: 8,
-    marginTop: 20
+    borderRadius: 16, padding: 6,
+    marginTop: 8
   },
   heading: {
-    color: GOLD, fontSize: 18,
+    color: GOLD, fontSize: 15,
     fontWeight: 'bold',
-    marginVertical: 8, textAlign: 'center'
+    marginVertical: 3, textAlign: 'center'
   },
   result: {
-    color: '#FFFFFF', fontSize: 20,
-    lineHeight: 30, textAlign: 'center'
+    color: '#FFFFFF', fontSize: 16,
+    lineHeight: 22, textAlign: 'center'
   },
   card: {
     backgroundColor: '#FFFFFF',
-    width: '11%', height: 38,
+    width: '11%', height: 30,
     borderRadius: 6,
     justifyContent: 'center',
     alignItems: 'center',
@@ -380,12 +380,12 @@ const s = StyleSheet.create({
     borderColor: '#FFDF70'
   },
   results: {
-    marginTop: 20,
+    marginTop: 5,
     borderWidth: 1, borderColor: GOLD,
-    borderRadius: 12, padding: 15
+    borderRadius: 12, padding: 6
   },
   percent: {
-    color: GOLD, fontSize: 48,
+    color: GOLD, fontSize: 36,
     fontWeight: 'bold', textAlign: 'center'
   },
   note: {
@@ -394,6 +394,6 @@ const s = StyleSheet.create({
   },
   footer: {
     color: GOLD, fontSize: 32,
-    textAlign: 'center', marginTop: 25
+    textAlign: 'center', marginTop: 5
   }
 });
