@@ -283,14 +283,21 @@ useEffect(() => {
   {result.win.toFixed(1)} %
 </Text>
 <Text style={{
-  color: result.win >= 64 ? '#00FF00' : '#FF0000',
-  fontSize: 20,
+  color: result.win > 77 ? '#FFD700' : result.win >= 64 ? '#00FF00' : '#FF0000',
+  fontSize: 15,
 textAlign: 'center',
 alignSelf: 'center',
   fontWeight: 'bold',
   opacity: blink ? 1 : 0.2
 }}>
-  Recommendation: {result.win >= 64 ? 'CALL' : 'FOLD'}
+  {result.win > 77 ? '♛ TOP HAND ♛' : result.win >= 64 ? 'YOU SHOULD CALL' : 'YOU SHOULD FOLD'}
+</Text>
+  <Text style={{
+  fontSize: 8,
+  color: '#AAAAAA',
+  textAlign: 'center'
+}}>
+  Decision also depends on pot odds.
 </Text>
                 <Text style={s.result}>
                   Tie: {result.tie.toFixed(1)} %
@@ -385,7 +392,7 @@ const s = StyleSheet.create({
     borderRadius: 12, padding: 6
   },
   percent: {
-    color: GOLD, fontSize: 36,
+    color: GOLD, fontSize: 27,
     fontWeight: 'bold', textAlign: 'center'
   },
   note: {
