@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   SafeAreaView, ScrollView, Text,
   View, TouchableOpacity, StyleSheet,
-  StatusBar, ActivityIndicator, Animated, ImageBackground
+  StatusBar, ActivityIndicator, Animated,
+  ImageBackground
 } from 'react-native';
 import { deck, calculateEquity } from './poker';
 
@@ -125,6 +126,11 @@ useEffect(() => {
 
   return (
     <SafeAreaView style={s.screen}>
+  <ImageBackground
+    source={require('./backround.png.png')}
+    style={{flex: 1}}
+    resizeMode="cover"
+  >
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={s.body}>
        <Text style={[s.logo, {
@@ -357,7 +363,8 @@ useEffect(() => {
           thinkPOKER | Version 1.0
         </Text>
       </ScrollView>
-    </SafeAreaView>
+</ImageBackground>
+</SafeAreaView>
   );
 }
 
@@ -410,7 +417,7 @@ active: {
   gold: { color: GOLD, fontWeight: 'bold' },
   dark: { color: '#080808' },
   panel: {
-    backgroundColor: '#151515',
+    backgroundColor: 'rgba(0,0,0,0.55)',
     borderColor: GOLD, borderWidth: 1,
     borderRadius: 16, padding: 6,
     marginTop: 8
