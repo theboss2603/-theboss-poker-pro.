@@ -282,36 +282,72 @@ useEffect(() => {
 <Text style={[s.percent, {color: result.win >= 64 ? '#00FF00' : '#FF0000'}]}>
   {result.win.toFixed(1)} %
 </Text>
-<Text style={{
-  color: result.win > 77 ? '#FFD700' : result.win >= 64 ? '#00FF00' : '#FF0000',
-  fontSize: 15,
-textAlign: 'center',
-alignSelf: 'center',
+  <Animated.Text style={{
+  color: result.win > 77
+    ? shine.interpolate({
+        inputRange: [0, 1],
+        outputRange: ['#D4AF37', '#FFF4B0']
+      })
+    : result.win >= 64 ? '#00FF00' : '#FF0000',
+  fontSize: 17,
   fontWeight: 'bold',
-  opacity: blink ? 1 : 0.2
+  textAlign: 'center',
+  letterSpacing: 1,
+  textShadowColor: '#D4AF37',
+  textShadowRadius: 5
 }}>
-  {result.win > 77 ? '♛ TOP HAND ♛' : result.win >= 64 ? 'YOU SHOULD CALL' : 'YOU SHOULD FOLD'}
-</Text>
-  <Text style={{
+  {result.win > 77 ? '♛ TOP HAND ♛' :
+    result.win >= 64 ? 'YOU SHOULD CALL' :
+    'YOU SHOULD FOLD'}
+</Animated.Text>
+
+<Text style={{
   fontSize: 8,
   color: '#AAAAAA',
-  textAlign: 'center'
+  textAlign: 'center',
+  fontStyle: 'italic'
 }}>
   Decision also depends on pot odds.
 </Text>
-                <Text style={s.result}>
-                  Tie: {result.tie.toFixed(1)} %
-                </Text>
-                <Text style={s.result}>
-                  Loss: {result.loss.toFixed(1)} %
-                </Text>
-                <Text style={s.result}>
-                  Equity: {result.equity.toFixed(1)} %
-                </Text>
-                <Text style={s.note}>
-                  3000 simulation togerher.
-                  Result is approximate
-                </Text>
+
+{[
+  ['TIE', result.tie, '#FFFFFF'],
+  ['LOSS', result.loss, '#FF4444'],
+  ['EQUITY', result.equity, '#00FF66']
+].map(([label, value, color]) => (
+  <View key={label} style={{
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: '#101010',
+    borderColor: '#D4AF37',
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 15,
+    paddingVertical: 3,
+    marginTop: 3
+  }}>
+    <Text style={{
+      color: '#D4AF37',
+      fontSize: 12,
+      fontWeight: 'bold'
+    }}>{label}</Text>
+    <Text style={{
+      color: color,
+      fontSize: 12,
+      fontWeight: 'bold'
+    }}>{value.toFixed(1)} %</Text>
+  </View>
+))}
+
+<Text style={{
+  color: '#AAAAAA',
+  fontSize: 8,
+  textAlign: 'center',
+  marginTop: 5,
+  fontStyle: 'italic'
+}}>
+  3000 simulations. Result is approximate.
+</Text>
               </View>
             )}
           </View>
