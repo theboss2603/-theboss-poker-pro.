@@ -242,23 +242,40 @@ useEffect(() => {
               </View>
             )}
 
-            <Text style={s.heading}>
-              YOUR CARDS
-            </Text>
-            <Text style={s.result}>
-              {cards.slice(0, 2).map(cardName)
-                .join('  ') || 'choose 2 cards'}
-            </Text>
+            <Text style={s.heading}>YOUR CARDS</Text>
 
-            {mode === 'EQUITY' && stage > 0 && (
-              <>
-                <Text style={s.heading}>BOARD</Text>
-                <Text style={s.result}>
-                  {cards.slice(2).map(cardName)
-                    .join('  ') || 'Select board cards'}
-                </Text>
-              </>
-            )}
+<Animated.Text style={[s.result, {
+  opacity: cards.length < 2
+    ? shine.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0.35, 1]
+      })
+    : 1
+}]}>
+  {cards.slice(0, 2).map(cardName).join('  ')
+    || 'Choose 2 cards'}
+</Animated.Text>
+
+{mode === 'EQUITY' && stage > 0 && (
+  <>
+    <Text style={s.heading}>BOARD</Text>
+    <Animated.Text style={[s.result, {
+      opacity: cards.length < needed
+        ? shine.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0.35, 1]
+          })
+        : 1
+    }]}>
+      {cards.slice(2).map(cardName).join('  ')}
+      {cards.length < needed
+        ? (stage === 1 ? ' Select flop cards'
+          : stage === 2 ? ' Select turn card'
+          : ' Select river card')
+        : ''}
+    </Animated.Text>
+  </>
+)}
 
             <View style={{
   alignSelf: 'center',
