@@ -526,6 +526,46 @@ textShadowOffset: {width: 0, height: 0},
            result.win >= 64 ? 'YOU SHOULD CALL' :
            'YOU SHOULD FOLD'}
         </Animated.Text>
+          </Animated.Text>
+          <View style={{
+  flexDirection: 'row',
+  justifyContent: 'center',
+  marginTop: 15,
+  gap: 6
+}}>
+  <View style={{
+    borderColor: '#D4AF37',
+    borderWidth: 2,
+    borderRadius: 10,
+    padding: 8
+  }}>
+    <Text style={{
+      color: '#FFD700',
+      fontSize: 12,
+      fontWeight: '900'
+    }}>
+      👥 VS {opponents} {opponents === 1 ? 'PLAYER' : 'PLAYERS'}
+    </Text>
+  </View>
+
+  <View style={{
+    borderColor: '#FF2020',
+    borderWidth: 2,
+    borderRadius: 10,
+    padding: 8
+  }}>
+    <Text style={{
+      color: '#FFD700',
+      fontSize: 12,
+      fontWeight: '900'
+    }}>
+      ALL IN - {cards.length === 2 ? 'PREFLOP' :
+      cards.length === 5 ? 'FLOP' :
+      cards.length === 6 ? 'TURN' :
+      cards.length === 7 ? 'RIVER' : '—'}
+    </Text>
+  </View>
+</View>
 <Text style={{
   color: '#D4AF37',
   fontSize: 12,
