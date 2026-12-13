@@ -72,20 +72,7 @@ useEffect(() => {
   animation.start();
   return () => animation.stop();
 }, [shine]);  const needed = mode === 'ALL-IN' ? 2 : 2 + stage;
-const spark = useRef(new Animated.Value(0)).current;
 
-useEffect(() => {
-  const orbit = Animated.loop(
-    Animated.timing(spark, {
-      toValue: 1,
-      duration: 4000,
-      easing: t => t,
-      useNativeDriver: false
-    })
-  );
-  orbit.start();
-  return () => orbit.stop();
-}, [spark]);
   function reset() {
     setCards([]);
     setResult(null);
@@ -486,37 +473,12 @@ textShadowOffset: {width: 0, height: 0},
           inputRange: [0, 1],
           outputRange: ['#9C7200', '#FFF4B0']
         }),
-        elevation: 20
+        shadowColor: '#FFD700',
+shadowOpacity: 1,
+shadowRadius: 30,
+shadowOffset: {width: 0, height: 0},
+elevation: 25
       }}>
-              <Animated.View
-  pointerEvents="none"
-  style={{
-    position: 'absolute',
-    zIndex: 100,
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#FFFACD',
-    borderColor: '#FFD700',
-    borderWidth: 2,
-    elevation: 25,
-    shadowColor: '#FFD700',
-    shadowOpacity: 1,
-    shadowRadius: 15,
-    left: spark.interpolate({
-      inputRange: [0, 0.25, 0.5, 0.75, 1],
-      outputRange: ['2%', '98%', '98%', '2%', '2%']
-    }),
-    top: spark.interpolate({
-      inputRange: [0, 0.25, 0.5, 0.75, 1],
-      outputRange: ['0%', '0%', '98%', '98%', '0%']
-    }),
-    transform: [
-      {translateX: -5},
-      {translateY: -5}
-    ]
-  }}
-/>
         <Animated.Text style={{
   fontSize: 24,
   fontWeight: '900',
