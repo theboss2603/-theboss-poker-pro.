@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   SafeAreaView, ScrollView, Text,
   View, TouchableOpacity, StyleSheet,
-  StatusBar, ActivityIndicator, Animated
+  StatusBar, ActivityIndicator, Animated, ImageBackground
 } from 'react-native';
 import { deck, calculateEquity } from './poker';
 
@@ -278,7 +278,6 @@ useEffect(() => {
 
             {result && (
               <View style={s.results}>
-               <Text style={[s.heading, {color: result.win >= 64 ? '#00FF00' : '#FF0000'}]}>WIN</Text>
 <Text style={[s.percent, {color: result.win >= 64 ? '#00FF00' : '#FF0000'}]}>
   {result.win.toFixed(1)} %
 </Text>
@@ -388,10 +387,26 @@ const s = StyleSheet.create({
     gap: 4, marginVertical: 3
   },
   button: {
-    borderWidth: 1, borderColor: GOLD,
-    borderRadius: 9, padding: 6
-  },
-  active: { backgroundColor: GOLD },
+  backgroundColor: '#191919',
+  borderWidth: 1,
+  borderTopColor: '#FFF4B0',
+  borderLeftColor: '#D4AF37',
+  borderRightColor: '#A67C00',
+  borderBottomColor: '#806000',
+  borderBottomWidth: 3,
+  borderRadius: 9,
+  padding: 5,
+  elevation: 5,
+  shadowColor: '#D4AF37',
+  shadowOffset: {width: 0, height: 3},
+  shadowOpacity: 0.6,
+  shadowRadius: 4
+},
+active: {
+  backgroundColor: GOLD,
+  borderTopColor: '#FFFACD',
+  borderBottomColor: '#967000'
+},
   gold: { color: GOLD, fontWeight: 'bold' },
   dark: { color: '#080808' },
   panel: {
@@ -410,18 +425,31 @@ const s = StyleSheet.create({
     lineHeight: 22, textAlign: 'center'
   },
   card: {
-    backgroundColor: '#FFFFFF',
-    width: '11%', height: 30,
-    borderRadius: 6,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#FFFFFF'
-  },
-  selected: {
-    backgroundColor: GOLD,
-    borderColor: '#FFDF70'
-  },
+  backgroundColor: '#FFFFFF',
+  width: '11%',
+  height: 30,
+  borderRadius: 6,
+  justifyContent: 'center',
+  alignItems: 'center',
+  borderWidth: 1,
+  borderTopColor: '#FFFFFF',
+  borderLeftColor: '#EEEEEE',
+  borderRightColor: '#BBBBBB',
+  borderBottomColor: '#888888',
+  borderBottomWidth: 3,
+  elevation: 4,
+  shadowColor: '#000000',
+  shadowOpacity: 0.6,
+  shadowRadius: 3,
+  shadowOffset: {width: 0, height: 2}
+},
+selected: {
+  backgroundColor: GOLD,
+  borderTopColor: '#FFFACD',
+  borderLeftColor: '#FFDF70',
+  borderRightColor: '#B8860B',
+  borderBottomColor: '#806000'
+},
   results: {
     marginTop: 5,
     borderWidth: 1, borderColor: GOLD,
