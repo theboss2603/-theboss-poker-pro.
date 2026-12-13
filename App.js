@@ -37,7 +37,12 @@ export default function App() {
   const [error, setError] = useState('');
 const [blink, setBlink] = useState(true);
 const player = useAudioPlayer(require('./thinkPOKER.m4a'));
+const [muted, setMuted] = useState(false);
 
+const toggleSound = () => {
+  player.muted = !muted;
+  setMuted(!muted);
+};
 useEffect(() => {
   player.play();
 }, []);
@@ -137,6 +142,26 @@ useEffect(() => {
   >
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={s.body}>
+      <TouchableOpacity
+  onPress={toggleSound}
+  style={{
+    position: 'absolute',
+    top: 8,
+    right: 12,
+    zIndex: 99,
+    backgroundColor: '#101010',
+    borderColor: '#D4AF37',
+    borderWidth: 1.5,
+    borderRadius: 20,
+    padding: 8
+  }}>
+  <Text style={{
+    color: '#FFD700',
+    fontSize: 18
+  }}>
+    {muted ? '🔇' : '🔊'}
+  </Text>
+</TouchableOpacity>
        <Animated.Text style={[s.title, {
   fontSize: 36,
   fontWeight: '900',
