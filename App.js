@@ -72,7 +72,20 @@ useEffect(() => {
   animation.start();
   return () => animation.stop();
 }, [shine]);  const needed = mode === 'ALL-IN' ? 2 : 2 + stage;
+const spark = useRef(new Animated.Value(0)).current;
 
+useEffect(() => {
+  const orbit = Animated.loop(
+    Animated.timing(spark, {
+      toValue: 1,
+      duration: 4000,
+      easing: t => t,
+      useNativeDriver: false
+    })
+  );
+  orbit.start();
+  return () => orbit.stop();
+}, [spark]);
   function reset() {
     setCards([]);
     setResult(null);
@@ -475,11 +488,53 @@ textShadowOffset: {width: 0, height: 0},
         }),
         elevation: 20
       }}>
-        <Text style={{
-          color: '#D4AF37',
-          fontSize: 24,
-          fontWeight: '900'
-        }}>♛ thinkPOKER ♛</Text>
+              <Animated.View
+  pointerEvents="none"
+  style={{
+    position: 'absolute',
+    zIndex: 100,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#FFFACD',
+    borderColor: '#FFD700',
+    borderWidth: 2,
+    elevation: 25,
+    shadowColor: '#FFD700',
+    shadowOpacity: 1,
+    shadowRadius: 15,
+    left: spark.interpolate({
+      inputRange: [0, 0.25, 0.5, 0.75, 1],
+      outputRange: ['2%', '98%', '98%', '2%', '2%']
+    }),
+    top: spark.interpolate({
+      inputRange: [0, 0.25, 0.5, 0.75, 1],
+      outputRange: ['0%', '0%', '98%', '98%', '0%']
+    }),
+    transform: [
+      {translateX: -5},
+      {translateY: -5}
+    ]
+  }}
+/>
+        <Animated.Text style={{
+  fontSize: 24,
+  fontWeight: '900',
+  textAlign: 'center',
+  color: shine.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#D4AF37', '#FFFACD']
+  }),
+  textShadowColor: '#FFD700',
+  textShadowRadius: 15,
+  textShadowOffset: {width: 0, height: 0},
+  transform: [{
+    scale: shine.interpolate({
+      inputRange: [0, 1],
+      outputRange: [1, 1.04]
+    })
+  }]
+}}>♛ thinkPOKER ♛</Animated.Text>
 
         <Text style={{
           color: '#FFFFFF',
@@ -667,21 +722,41 @@ textShadowOffset: {width: 0, height: 0},
           depend on pot odds.
         </Text>
 
-        <TouchableOpacity onPress={reset}
-          style={{
-            backgroundColor: '#D4AF37',
-            borderRadius: 12,
-            padding: 14,
-            marginTop: 20,
-            width: '70%'
-          }}>
-          <Text style={{
-            color: '#080808',
-            fontWeight: '900',
-            fontSize: 18,
-            textAlign: 'center'
-          }}>RESET</Text>
-        </TouchableOpacity>
+        <Animated.View style={{
+  width: '70%',
+  marginTop: 20,
+  borderRadius: 12,
+  borderWidth: 2,
+  borderColor: shine.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#D4AF37', '#FFFFFF']
+  }),
+  backgroundColor: shine.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#D4AF37', '#FFF4B0']
+  }),
+  transform: [{
+    scale: shine.interpolate({
+      inputRange: [0, 1],
+      outputRange: [1, 1.05]
+    })
+  }],
+  shadowColor: '#FFD700',
+  shadowOpacity: 1,
+  shadowRadius: 20,
+  elevation: 12
+}}>
+  <TouchableOpacity
+    onPress={reset}
+    style={{padding: 14}}>
+    <Text style={{
+      color: '#080808',
+      fontWeight: '900',
+      fontSize: 18,
+      textAlign: 'center'
+    }}>RESET</Text>
+  </TouchableOpacity>
+</Animated.View>
       </Animated.View>
     </View>
   </Modal>
