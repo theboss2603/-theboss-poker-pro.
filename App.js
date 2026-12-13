@@ -540,9 +540,7 @@ elevation: 25
               : ['#D50000', '#FF8888']
           })
         }}>
-          {result.win > 77 ? '♛ TOP HAND ♛' :
-           result.win >= 64 ? 'YOU SHOULD CALL' :
-           'YOU SHOULD FOLD'}
+          {result.win > 77 ? '♛ TOP HAND ♛' : ''}
         </Animated.Text>
           <View style={{
   flexDirection: 'row',
