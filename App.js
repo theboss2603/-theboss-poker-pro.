@@ -6,7 +6,7 @@ import {
   ImageBackground
 } from 'react-native';
 import { deck, calculateEquity } from './poker';
-
+import { useAudioPlayer } from 'expo-audio';
 const GOLD = '#D4AF37';
 
 const ranges = {
@@ -36,7 +36,11 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 const [blink, setBlink] = useState(true);
+const player = useAudioPlayer(require('./Dolný Lieskov 1293 2.m4a'));
 
+useEffect(() => {
+  player.play();
+}, []);
 useEffect(() => {
   const timer = setInterval(() => {
     setBlink(v => !v);
@@ -161,7 +165,24 @@ useEffect(() => {
 }}>
   your poker angel
 </Animated.Text>
-<Text style={{color: '#FFFFFF', fontSize: 12, textAlign: 'center', marginBottom: 15}}>Know your odds, play with confidence</Text>
+<Text style={{
+  fontSize: 14,
+  textAlign: 'center',
+  marginBottom: 15,
+  fontWeight: '600'
+}}>
+  {'Know your odds, play with confidence'.split('').map((c, i, a) => (
+    <Animated.Text key={i} style={{
+      color: shine.interpolate({
+        inputRange: [i / a.length - 0.15, i / a.length, i / a.length + 0.15],
+        outputRange: ['#C8C8C8', '#FFFFFF', '#C8C8C8'],extrapolate: 'clamp'
+      }),
+      textShadowColor: '#FFFFFF',
+      textShadowRadius: 5,
+      textShadowOffset: {width: 0, height: 0}
+    }}>{c}</Animated.Text>
+  ))}
+</Text>
  <View style={s.row}>
           {['ALL-IN', 'EQUITY', 'PREFLOP'].map(
             m => btn(m, mode === m, () => {
