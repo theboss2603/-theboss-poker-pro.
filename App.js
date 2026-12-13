@@ -3,7 +3,7 @@ import {
   SafeAreaView, ScrollView, Text,
   View, TouchableOpacity, StyleSheet,
   StatusBar, ActivityIndicator, Animated,
-  ImageBackground
+  ImageBackground, Modal
 } from 'react-native';
 import { deck, calculateEquity } from './poker';
 import { useAudioPlayer } from 'expo-audio';
@@ -429,102 +429,130 @@ textShadowOffset: {width: 0, height: 0},
             )}
 
             {result && (
-              <View style={s.results}>
-<Animated.Text style={[s.percent, {
-  fontSize: 34,
-  fontWeight: '900',
-  color: shine.interpolate({
-    inputRange: [0, 1],
-    outputRange: result.win > 77
-      ? ['#D4AF37', '#FFFACD']
-      : result.win >= 64
-      ? ['#00C853', '#B5FFCF']
-      : ['#D50000', '#FF8888']
-  }),
-  textShadowColor: result.win > 77
-    ? '#FFD700'
-    : result.win >= 64
-    ? '#00FF66'
-    : '#FF2020',
-  textShadowRadius: 9,
-  textShadowOffset: {width: 0, height: 2}
-}]}>
-  {result.win.toFixed(1)} %
-</Animated.Text>
+  <Modal transparent animationType="fade"
+    visible={true} onRequestClose={reset}>
+    <View style={{
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.85)',
+      justifyContent: 'center',
+      alignItems: 'center'
+    }}>
+      <Animated.View style={{
+        width: '88%',
+        backgroundColor: '#080808',
+        borderWidth: 3,
+        borderRadius: 25,
+        padding: 25,
+        alignItems: 'center',
+        borderColor: shine.interpolate({
+          inputRange: [0, 1],
+          outputRange: ['#9C7200', '#FFF4B0']
+        }),
+        elevation: 20
+      }}>
+        <Text style={{
+          color: '#D4AF37',
+          fontSize: 24,
+          fontWeight: '900'
+        }}>♛ thinkPOKER ♛</Text>
 
-<Animated.Text style={{
-  fontSize: 17,
-  fontWeight: '900',
-  textAlign: 'center',
-  letterSpacing: 1,
-  color: shine.interpolate({
-    inputRange: [0, 1],
-    outputRange: result.win > 77
-      ? ['#D4AF37', '#FFFACD']
-      : result.win >= 64
-      ? ['#00C853', '#B5FFCF']
-      : ['#D50000', '#FF8888']
-  }),
-  textShadowColor: result.win > 77
-    ? '#FFD700'
-    : result.win >= 64
-    ? '#00FF66'
-    : '#FF2020',
-  textShadowRadius: 7
-}}>
-  {result.win > 77 ? '♛ TOP HAND ♛' :
-    result.win >= 64 ? 'YOU SHOULD CALL' :
-    'YOU SHOULD FOLD'}
-</Animated.Text>
+        <Text style={{
+          color: '#FFFFFF',
+          marginTop: 15,
+          letterSpacing: 2,
+          fontSize: 12
+        }}>WIN PROBABILITY</Text>
 
-<Text style={{
-  fontSize: 8,
-  color: '#AAAAAA',
-  textAlign: 'center',
-  fontStyle: 'italic'
-}}>
-  Decision also depends on pot odds.
-</Text>
+        <Animated.Text style={{
+          fontSize: 55,
+          fontWeight: '900',
+          color: shine.interpolate({
+            inputRange: [0, 1],
+            outputRange: result.win > 77
+              ? ['#D4AF37', '#FFFACD']
+              : result.win >= 64
+              ? ['#00C853', '#B5FFCF']
+              : ['#D50000', '#FF8888']
+          }),
+          textShadowColor: result.win > 77
+            ? '#FFD700'
+            : result.win >= 64
+            ? '#00FF66' : '#FF2020',
+          textShadowRadius: 15,
+          textShadowOffset: {width: 0, height: 0}
+        }}>
+          {result.win.toFixed(1)} %
+        </Animated.Text>
 
-{[
-  ['TIE', result.tie, '#FFFFFF'],
-  ['LOSS', result.loss, '#FF4444'],
-].map(([label, value, color]) => (
-  <View key={label} style={{
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: '#101010',
-    borderColor: '#D4AF37',
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 15,
-    paddingVertical: 3,
-    marginTop: 3
-  }}>
-    <Text style={{
-      color: '#D4AF37',
-      fontSize: 12,
-      fontWeight: 'bold'
-    }}>{label}</Text>
-    <Text style={{
-      color: color,
-      fontSize: 12,
-      fontWeight: 'bold'
-    }}>{value.toFixed(1)} %</Text>
-  </View>
-))}
+        <Animated.Text style={{
+          fontSize: 21,
+          fontWeight: '900',
+          textAlign: 'center',
+          color: shine.interpolate({
+            inputRange: [0, 1],
+            outputRange: result.win > 77
+              ? ['#D4AF37', '#FFFACD']
+              : result.win >= 64
+              ? ['#00C853', '#B5FFCF']
+              : ['#D50000', '#FF8888']
+          })
+        }}>
+          {result.win > 77 ? '♛ TOP HAND ♛' :
+           result.win >= 64 ? 'YOU SHOULD CALL' :
+           'YOU SHOULD FOLD'}
+        </Animated.Text>
 
-<Text style={{
-  color: '#AAAAAA',
-  fontSize: 8,
-  textAlign: 'center',
-  marginTop: 5,
-  fontStyle: 'italic'
-}}>
-  3000 simulations. Result is approximate.
-</Text>
-              </View>
-            )}
+        <Text style={{
+          color: '#FFFDF5',
+          fontSize: 14,
+          fontWeight: '600',
+          marginTop: 20,
+          textShadowColor: '#FFFFFF',
+          textShadowRadius: 5
+        }}>
+          TIE: {result.tie.toFixed(1)} %
+        </Text>
+
+        <Text style={{
+          color: '#FFFDF5',
+          fontSize: 14,
+          fontWeight: '600',
+          marginTop: 5,
+          textShadowColor: '#FFFFFF',
+          textShadowRadius: 5
+        }}>
+          LOSS: {result.loss.toFixed(1)} %
+        </Text>
+
+        <Text style={{
+          color: '#AAAAAA',
+          fontSize: 10,
+          textAlign: 'center',
+          marginTop: 15
+        }}>
+          Result is approximate. Decisions also
+          depend on pot odds.
+        </Text>
+
+        <TouchableOpacity onPress={reset}
+          style={{
+            backgroundColor: '#D4AF37',
+            borderRadius: 12,
+            padding: 14,
+            marginTop: 20,
+            width: '70%'
+          }}>
+          <Text style={{
+            color: '#080808',
+            fontWeight: '900',
+            fontSize: 18,
+            textAlign: 'center'
+          }}>RESET</Text>
+        </TouchableOpacity>
+      </Animated.View>
+    </View>
+  </Modal>
+)}
           </View>
         )}
 
