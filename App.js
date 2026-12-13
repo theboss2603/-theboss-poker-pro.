@@ -260,23 +260,41 @@ useEffect(() => {
               </>
             )}
 
-            <Text style={{
-  color: '#FFD700',
-  fontSize: 11,
-  fontWeight: 'bold',
-  letterSpacing: 1,
-  textAlign: 'center',
+            <View style={{
   alignSelf: 'center',
-  backgroundColor: '#101010',
-  borderColor: '#D4AF37',
+  width: 150,
+  height: 23,
   borderWidth: 1,
-  borderRadius: 8,
-  paddingHorizontal: 12,
-  paddingVertical: 2,
+  borderColor: GOLD,
+  borderRadius: 9,
+  backgroundColor: '#101010',
+  overflow: 'hidden',
+  justifyContent: 'center',
   marginVertical: 2
 }}>
-              SELECTED: {cards.length}/{needed}
-            </Text>
+  <View style={{
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: `${Math.min(100, cards.length / needed * 100)}%`,
+    backgroundColor:
+      cards.length >= needed ? '#168F59DD' :
+      cards.length / needed >= 0.8 ? '#83A83CDD' :
+      cards.length / needed >= 0.6 ? '#D4AF37DD' :
+      cards.length / needed >= 0.4 ? '#D9822BDD' :
+      '#B22222DD'
+  }}/>
+  <Text style={{
+    color: '#FFF4B0',
+    fontSize: 11,
+    fontWeight: 'bold',
+    letterSpacing: 1,
+    textAlign: 'center'
+  }}>
+    SELECTED: {cards.length}/{needed}
+  </Text>
+</View>
  <View style={s.row}>
             {deck.map(c => (
   <Animated.View
