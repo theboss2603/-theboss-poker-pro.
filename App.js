@@ -510,6 +510,7 @@ textShadowOffset: {width: 0, height: 0},
         </Animated.Text>
 
         <Animated.Text style={{
+          opacity: blink ? 1 : 0.3,
           fontSize: 21,
           fontWeight: '900',
           textAlign: 'center',
@@ -565,6 +566,43 @@ textShadowOffset: {width: 0, height: 0},
     </Text>
   </View>
 </View>
+      {cards.length >= 5 && (
+  <View>
+    <Text style={{
+      color: '#D4AF37',
+      fontSize: 12,
+      fontWeight: 'bold',
+      letterSpacing: 2,
+      textAlign: 'center',
+      marginTop: 15
+    }}>BOARD</Text>
+
+    <View style={{
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginTop: 8
+    }}>
+      {cards.slice(2).map(c => (
+        <View key={c} style={{
+          backgroundColor: '#FFFDF5',
+          borderColor: '#D4AF37',
+          borderWidth: 2,
+          borderRadius: 8,
+          padding: 6,
+          margin: 2,
+          elevation: 5
+        }}>
+          <Text style={{
+            fontSize: 17,
+            fontWeight: '900',
+            color: ['h', 'd'].includes(c[1])
+              ? '#C62828' : '#101010'
+          }}>{cardName(c)}</Text>
+        </View>
+      ))}
+    </View>
+  </View>
+)}
 <Text style={{
   color: '#D4AF37',
   fontSize: 12,
