@@ -196,15 +196,36 @@ useEffect(() => {
             <Text style={s.heading}>
               NUMBER OF OPPONENTS
             </Text>
-            <View style={s.row}>
-              {Array.from({length: 8}, (_, i) =>
-                btn(String(i + 1),
-                  opponents === i + 1, () => {
-                    setOpponents(i + 1);
-                    setResult(null);
-                  })
-              )}
-            </View>
+            <View style={[s.row, {flexWrap: 'nowrap'}]}>
+  {Array.from({length: 8}, (_, i) => (
+    <TouchableOpacity
+      key={i}
+      disabled={busy}
+      onPress={() => {
+        setOpponents(i + 1);
+        setResult(null);
+      }}
+      style={[
+        s.button,
+        opponents === i + 1 && s.active,
+        {
+          width: '11%',
+          height: 30,
+          padding: 0,
+          alignItems: 'center',
+          justifyContent: 'center'
+        }
+      ]}
+    >
+      <Text style={{
+        color: opponents === i + 1
+          ? '#080808' : GOLD,
+        fontSize: 16,
+        fontWeight: 'bold'
+      }}>{i + 1}</Text>
+    </TouchableOpacity>
+  ))}
+</View>
 
             {mode === 'EQUITY' && (
               <View style={s.row}>
@@ -294,10 +315,40 @@ useEffect(() => {
               {btn('CALCULATE', true, calculate)}
             </View>
 
-            {busy && (
-              <ActivityIndicator
-                color={GOLD} size="large" />
-            )}
+           {busy && (
+  <View style={{alignItems: 'center', marginVertical: 8}}>
+    <Animated.View style={{
+      width: 46,
+      height: 46,
+      borderRadius: 23,
+      backgroundColor: '#101010',
+      borderWidth: 5,
+      borderColor: '#D4AF37',
+      borderStyle: 'dashed',
+      justifyContent: 'center',
+      alignItems: 'center',
+      elevation: 6,
+      transform: [{
+        rotate: shine.interpolate({
+          inputRange: [0, 1],
+          outputRange: ['0deg', '360deg']
+        })
+      }]
+    }}>
+      <Text style={{
+        color: '#FFD700',
+        fontSize: 25,
+        fontWeight: 'bold'
+      }}>♠</Text>
+    </Animated.View>
+    <Text style={{
+      color: '#D4AF37',
+      fontSize: 10,
+      letterSpacing: 2,
+      marginTop: 5
+    }}>CALCULATING...</Text>
+  </View>
+)} 
 
             {!!error && (
               <Text style={s.note}>{error}</Text>
