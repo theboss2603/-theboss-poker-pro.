@@ -36,7 +36,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 const [blink, setBlink] = useState(true);
-const player = useAudioPlayer(require('./thinkPOKER.m4a'));
+const player = useAudioPlayer(require('./intro.mp3'));
 const [muted, setMuted] = useState(false);
 
 const toggleSound = () => {
