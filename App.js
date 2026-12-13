@@ -245,10 +245,15 @@ useEffect(() => {
             <Text style={s.heading}>YOUR CARDS</Text>
 
 <Animated.Text style={[s.result, {
+              color: '#FFFDF5',
+fontWeight: '600',
+textShadowColor: '#FFFFFF',
+textShadowRadius: 8,
+textShadowOffset: {width: 0, height: 0},
   opacity: cards.length < 2
     ? shine.interpolate({
         inputRange: [0, 1],
-        outputRange: [0.35, 1]
+        outputRange: [0.65, 1]
       })
     : 1
 }]}>
@@ -260,19 +265,22 @@ useEffect(() => {
   <>
     <Text style={s.heading}>BOARD</Text>
     <Animated.Text style={[s.result, {
+  color: '#FFFDF5',
+fontWeight: '600',
+textShadowColor: '#FFFFFF',
+textShadowRadius: 8,
+textShadowOffset: {width: 0, height: 0},
       opacity: cards.length < needed
         ? shine.interpolate({
             inputRange: [0, 1],
-            outputRange: [0.35, 1]
+            outputRange: [0.65, 1]
           })
         : 1
     }]}>
       {cards.slice(2).map(cardName).join('  ')}
       {cards.length < needed
-        ? (stage === 1 ? ' Select flop cards'
-          : stage === 2 ? ' Select turn card'
-          : ' Select river card')
-        : ''}
+  ? ' Select board cards'
+  : ''}
     </Animated.Text>
   </>
 )}
