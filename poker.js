@@ -82,7 +82,30 @@ export function evaluate(cards) {
 
   return best;
 }
+export function bestHand(cards) {
+  if (cards.length <= 5) return [...cards];
 
+  let best = [];
+  let highest = -1;
+
+  function pick(start, hand) {
+    if (hand.length === 5) {
+      const value = score(hand);
+      if (value > highest) {
+        highest = value;
+        best = [...hand];
+      }
+      return;
+    }
+
+    for (let i = start; i < cards.length; i++) {
+      pick(i + 1, [...hand, cards[i]]);
+    }
+  }
+
+  pick(0, []);
+  return best;
+}
 export function calculateEquity(
   hero, board = [], opponents = 1,
   trials = 3000
