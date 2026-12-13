@@ -526,7 +526,6 @@ textShadowOffset: {width: 0, height: 0},
            result.win >= 64 ? 'YOU SHOULD CALL' :
            'YOU SHOULD FOLD'}
         </Animated.Text>
-          </Animated.Text>
           <View style={{
   flexDirection: 'row',
   justifyContent: 'center',
