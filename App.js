@@ -342,8 +342,17 @@ useEffect(() => {
 <Text style={s.note}>
   QUESTION {Math.min(total + (answer === null ? 1 : 0), 10)} / 10
 </Text>
-<Text style={s.note}>
-  PREFLOP - VS {trainingQuestions[question].opponents} RANDOM OPPONENT(S)
+<Text style={{
+  color: blink ? '#FFF4B0' : '#FFD700',
+  fontSize: 36,
+  fontWeight: '900',
+  textAlign: 'center',
+  marginVertical: 15,
+  textShadowColor: '#FFAA00',
+  textShadowRadius: 18,
+  textShadowOffset: {width: 2, height: 3}
+}}>
+  VS {trainingQuestions[question].opponents}
 </Text>
 
 <Text style={{
