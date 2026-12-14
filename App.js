@@ -43,15 +43,86 @@ const [question, setQuestion] = useState(0);
 const [answer, setAnswer] = useState(null);
 const [score, setScore] = useState(0);
 const [total, setTotal] = useState(0);
-  const trainingQuestions = [
-  {hand: 'A♠ A♥', options: [65, 85, 95], correct: 85},
-  {hand: 'K♠ K♥', options: [55, 72, 82], correct: 82},
-  {hand: 'Q♠ Q♥', options: [60, 80, 95], correct: 80},
-  {hand: 'A♠ K♠', options: [45, 67, 90], correct: 67},
-  {hand: '7♠ 7♥', options: [36, 66, 85], correct: 66}
-];
+  const questionBank = {
+  BEGINNER: [
+    ['A♠ A♥', 1, 85],
+    ['K♠ K♥', 1, 82],
+    ['Q♠ Q♥', 1, 80],
+    ['J♠ J♥', 1, 77],
+    ['T♠ T♥', 1, 75],
+    ['9♠ 9♥', 1, 72],
+    ['8♠ 8♥', 1, 69],
+    ['7♠ 7♥', 1, 66],
+    ['6♠ 6♥', 1, 63],
+    ['5♠ 5♥', 1, 60],
+    ['A♠ K♠', 1, 67],
+    ['A♠ Q♠', 1, 66],
+    ['A♠ J♥', 1, 63],
+    ['K♠ Q♠', 1, 63],
+    ['7♠ 2♥', 1, 35]
+  ],
+  ADVANCED: [
+    ['A♠ A♥', 2, 73],
+    ['K♠ K♥', 2, 69],
+    ['Q♠ Q♥', 2, 65],
+    ['J♠ J♥', 2, 61],
+    ['T♠ T♥', 2, 58],
+    ['9♠ 9♥', 2, 54],
+    ['8♠ 8♥', 2, 50],
+    ['7♠ 7♥', 2, 46],
+    ['6♠ 6♥', 2, 43],
+    ['5♠ 5♥', 2, 40],
+    ['A♠ K♠', 2, 51],
+    ['A♠ Q♠', 2, 49],
+    ['A♠ J♠', 2, 47],
+    ['K♠ Q♠', 2, 46],
+    ['7♠ 2♥', 2, 19]
+  ],
+  PRO: [
+    ['A♠ A♥', 3, 64],
+    ['A♠ A♥', 4, 56],
+    ['K♠ K♥', 3, 58],
+    ['K♠ K♥', 4, 49],
+    ['Q♠ Q♥', 3, 53],
+    ['Q♠ Q♥', 4, 44],
+    ['J♠ J♥', 3, 49],
+    ['J♠ J♥', 4, 40],
+    ['T♠ T♥', 3, 45],
+    ['T♠ T♥', 4, 36],
+    ['9♠ 9♥', 3, 41],
+    ['8♠ 8♥', 4, 29],
+    ['7♠ 7♥', 3, 34],
+    ['6♠ 6♥', 4, 24],
+    ['A♠ K♠', 3, 41],
+    ['A♠ K♠', 4, 35],
+    ['A♠ Q♠', 3, 39],
+    ['A♠ J♠', 4, 31],
+    ['K♠ Q♠', 3, 37],
+    ['7♠ 2♥', 4, 10]
+  ]
+};
+
+const makeRound = (selectedLevel) => {
+  const pool = [...questionBank[selectedLevel]];
+
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  return pool.slice(0, 10).map(([hand, opponents, correct]) => ({
+    hand,
+    opponents,
+    correct,
+    options: [correct - 8, correct, correct + 8]
+      .sort(() => Math.random() - 0.5)
+  }));
+};
+
+const [trainingQuestions, setTrainingQuestions] =
+  useState(() => makeRound('BEGINNER'));
   const checkAnswer = (value) => {
-  if (answer !== null) return;
+if (answer !== null || total >= 10) return;
   setAnswer(value);
   setTotal(t => t + 1);
   if (value === trainingQuestions[question].correct) {
@@ -60,6 +131,7 @@ const [total, setTotal] = useState(0);
 };
 
 const nextQuestion = () => {
+  if (total >= 10) return;
   setAnswer(null);
   setQuestion(q => (q + 1) % trainingQuestions.length);
 };
@@ -244,9 +316,24 @@ useEffect(() => {
         {mode === 'TRAINING' ? (
   <View style={s.panel}>
     <Text style={s.heading}>TRAINING MODE</Text>
+<View style={s.row}>
+  {['BEGINNER', 'ADVANCED', 'PRO'].map(l =>
+    btn(l, level === l, () => {
+      setLevel(l);
+      setTrainingQuestions(makeRound(l));
+      setQuestion(0);
+      setScore(0);
+      setTotal(0);
+      setAnswer(null);
+    })
+  )}
+</View>
 
 <Text style={s.note}>
-  PREFLOP - VS 1 RANDOM OPPONENT
+  QUESTION {Math.min(total + (answer === null ? 1 : 0), 10)} / 10
+</Text>
+<Text style={s.note}>
+  PREFLOP - VS {trainingQuestions[question].opponents} RANDOM OPPONENT(S)
 </Text>
 
 <Text style={{
@@ -291,7 +378,56 @@ useEffect(() => {
   {total ? Math.round(score / total * 100) : 0}%
 </Text>
 
-{answer !== null && btn('NEXT QUESTION', false, nextQuestion)}
+{answer !== null && total < 10 &&
+  btn('NEXT QUESTION', false, nextQuestion)}
+
+{total >= 10 && (
+  <View style={{
+    backgroundColor: '#111111',
+    borderColor: '#FFD700',
+    borderWidth: 3,
+    borderRadius: 20,
+    padding: 20,
+    marginVertical: 15
+  }}>
+    <Text style={s.heading}>
+      TRAINING COMPLETE
+    </Text>
+
+    <Text style={{
+      color: '#FFD700',
+      fontSize: 48,
+      fontWeight: 'bold',
+      textAlign: 'center'
+    }}>
+      {score * 10}%
+    </Text>
+
+    <Text style={s.heading}>
+      {score === 10 ? '👑 POKER MASTER' :
+       score >= 8 ? '🥇 EXCELLENT PLAYER' :
+       score >= 6 ? '🥈 GOOD PLAYER' :
+       score >= 4 ? '🥉 KEEP TRAINING' :
+       'NEVER GIVE UP'}
+    </Text>
+
+    <Text style={s.note}>
+      CORRECT: {score}/10
+    </Text>
+
+    <Text style={s.note}>
+      WRONG: {10 - score}/10
+    </Text>
+
+    {btn('PLAY AGAIN', false, () => {
+      setTrainingQuestions(makeRound(level));
+      setScore(0);
+      setTotal(0);
+      setQuestion(0);
+      setAnswer(null);
+    })}
+  </View>
+)}
 
 <Text style={s.note}>
   For educational and training purposes only.
