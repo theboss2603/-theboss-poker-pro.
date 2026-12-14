@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import trainingData from './trainingData';import React, { useState, useEffect, useRef } from 'react';
 import {
   SafeAreaView, ScrollView, Text,
   View, TouchableOpacity, StyleSheet,
@@ -103,20 +103,26 @@ const [total, setTotal] = useState(0);
 };
 
 const makeRound = (selectedLevel) => {
-  const pool = [...questionBank[selectedLevel]];
+  const pool = [...trainingData[selectedLevel]];
 
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
 
-  return pool.slice(0, 10).map(([hand, opponents, correct]) => ({
-    hand,
-    opponents,
-    correct,
-    options: [correct - 8, correct, correct + 8]
-      .sort(() => Math.random() - 0.5)
-  }));
+  return pool.slice(0, 10).map(([hand, opponents, correct, stage, board]) => {
+    const low = Math.max(0, Math.min(correct - 8, 84));
+    const options = [low, low + 8, low + 16].filter(v => v !== correct);
+    return {
+      hand,
+      opponents,
+      correct,
+      stage,
+      board,
+      options: [correct, ...options.slice(0, 2)]
+        .sort(() => Math.random() - 0.5)
+    };
+  });
 };
 
 const [trainingQuestions, setTrainingQuestions] =
@@ -343,7 +349,7 @@ useEffect(() => {
   QUESTION {Math.min(total + (answer === null ? 1 : 0), 10)} / 10
 </Text>
           <Text style={s.heading}>
-  PREFLOP
+  {trainingQuestions[question].stage}
 </Text>
 <Text style={{
   color: blink ? '#FFF4B0' : '#FFD700',
@@ -366,7 +372,22 @@ useEffect(() => {
 }}>
   {trainingQuestions[question].hand}
 </Text>
-
+{trainingQuestions[question].board?.length > 0 && (
+  <View>
+    <Text style={s.heading}>BOARD</Text>
+    <Text style={{
+      color: '#FFD700',
+      fontSize: 28,
+      fontWeight: 'bold',
+      textAlign: 'center',
+      marginVertical: 10
+    }}>
+      {Array.isArray(trainingQuestions[question].board)
+        ? trainingQuestions[question].board.join(' ')
+        : trainingQuestions[question].board}
+    </Text>
+  </View>
+)}
 <Text style={s.heading}>
   GUESS THE EQUITY
 </Text>
