@@ -43,6 +43,31 @@ const [question, setQuestion] = useState(0);
 const [answer, setAnswer] = useState(null);
 const [score, setScore] = useState(0);
 const [total, setTotal] = useState(0);
+  const feedbackScale = useRef(new Animated.Value(0)).current;
+const feedbackShine = useRef(new Animated.Value(0)).current;
+
+useEffect(() => {
+  if (answer === null || mode !== 'TRAINING') return;
+
+  feedbackScale.setValue(0);
+  feedbackShine.setValue(0);
+
+  const animation = Animated.parallel([
+    Animated.spring(feedbackScale, {
+      toValue: 1,
+      friction: 4,
+      useNativeDriver: true
+    }),
+    Animated.timing(feedbackShine, {
+      toValue: 1,
+      duration: 1800,
+      useNativeDriver: true
+    })
+  ]);
+
+  animation.start();
+  return () => animation.stop();
+}, [answer, mode]);
   const questionBank = {
   BEGINNER: [
     ['A♠ A♥', 1, 85],
@@ -142,7 +167,7 @@ useEffect(() => {
   const timer = setTimeout(() => {
     setAnswer(null);
     setQuestion(q => q + 1);
-  }, 2000);
+  }, 3000);
 
   return () => clearTimeout(timer);
 }, [answer, total, mode, level, trainingQuestions]);
@@ -227,6 +252,10 @@ useEffect(() => {
   const btn = (label, active, action) => (
   <Animated.View key={label} style={[
     s.button,
+    mode === 'TRAINING' &&
+total > 0 && total < 10 &&
+['BEGINNER', 'ADVANCED', 'PRO'].includes(label) &&
+label !== level && {opacity: 0.3},
     active && s.active,
     active && {
       backgroundColor: shine.interpolate({
@@ -236,7 +265,11 @@ useEffect(() => {
     }
   ]}>
     <TouchableOpacity
-      disabled={busy}
+      disabled={busy || (
+  mode === 'TRAINING' &&
+  total > 0 && total < 10 &&
+  ['BEGINNER', 'ADVANCED', 'PRO'].includes(label)
+)}
       onPress={action}>
       <Text style={[
         s.gold, active && s.dark
@@ -335,6 +368,7 @@ useEffect(() => {
 <View style={s.row}>
   {['BEGINNER', 'ADVANCED', 'PRO'].map(l =>
     btn(l, level === l, () => {
+     if (total > 0 && total < 10) return;
       setLevel(l);
       setTrainingQuestions(makeRound(l));
       setQuestion(0);
@@ -348,39 +382,66 @@ useEffect(() => {
 <Text style={s.note}>
   QUESTION {Math.min(total + (answer === null ? 1 : 0), 10)} / 10
 </Text>
-          <Text style={s.heading}>
-  {trainingQuestions[question].stage}
+          <Text style={{
+  textAlign: 'center',
+  marginVertical: 4
+}}>
+  <Text style={{
+    color: '#D4AF37',
+    fontSize: 12
+  }}>SITUATION: </Text>
+  <Text style={{
+    color: blink ? '#FFF4B0' : '#FFD700',
+    fontSize: 24,
+    fontWeight: '900',
+    textShadowColor: '#FFAA00',
+    textShadowRadius: 12
+  }}>
+    {trainingQuestions[question].stage}
+  </Text>
 </Text>
 <Text style={{
   color: blink ? '#FFF4B0' : '#FFD700',
   fontSize: 36,
   fontWeight: '900',
   textAlign: 'center',
-  marginVertical: 15,
+  marginVertical: 4,
   textShadowColor: '#FFAA00',
   textShadowRadius: 18,
   textShadowOffset: {width: 2, height: 3}
 }}>
   VS {trainingQuestions[question].opponents}
 </Text>
-
+<Text style={{
+  color: '#AAAAAA',
+  fontSize: 12,
+  fontWeight: 'bold',
+  textAlign: 'center'
+}}>YOUR CARDS</Text>
 <Text style={{
   color: '#FFD700',
   fontSize: 42,
   textAlign: 'center',
-  marginVertical: 20
+  marginVertical: 3
 }}>
   {trainingQuestions[question].hand}
 </Text>
 {trainingQuestions[question].board?.length > 0 && (
   <View>
-    <Text style={s.heading}>BOARD</Text>
+    <Text style={{
+  color: blink ? '#FFF4B0' : '#FFD700',
+  fontSize: 22,
+  fontWeight: '900',
+  textAlign: 'center',
+  textShadowColor: '#FFAA00',
+  textShadowRadius: 12
+}}>BOARD</Text>
     <Text style={{
       color: '#FFD700',
       fontSize: 28,
       fontWeight: 'bold',
       textAlign: 'center',
-      marginVertical: 10
+      marginVertical: 3
     }}>
       {Array.isArray(trainingQuestions[question].board)
         ? trainingQuestions[question].board.join(' ')
@@ -388,8 +449,16 @@ useEffect(() => {
     </Text>
   </View>
 )}
-<Text style={s.heading}>
-  GUESS THE EQUITY
+<Text style={{
+  color: blink ? '#FFF4B0' : '#FFD700',
+  fontSize: 24,
+  fontWeight: '900',
+  textAlign: 'center',
+  marginVertical: 5,
+  textShadowColor: '#FFAA00',
+  textShadowRadius: 12
+}}>
+  GUESS %?
 </Text>
 
 <View style={s.row}>
@@ -397,20 +466,48 @@ useEffect(() => {
     btn(v + '%', answer === v, () => checkAnswer(v))
   )}
 </View>
-
 {answer !== null && (
-  <Text style={{
-    color: answer === trainingQuestions[question].correct
-      ? '#00FF66' : '#FF3333',
-    fontSize: 22,
-    textAlign: 'center',
-    marginVertical: 15
+  <Animated.View style={{
+    height: 110,
+    alignItems: 'center',
+    justifyContent: 'center',
+    transform: [{scale: feedbackScale}]
   }}>
-    {answer === trainingQuestions[question].correct
-      ? 'CORRECT!' : 'WRONG!'}
-    {'\n'}
-    {trainingQuestions[question].correct}% EQUITY
-  </Text>
+    <Text style={{
+      fontSize: 48,
+      fontWeight: '900',
+      color: answer === trainingQuestions[question].correct
+        ? '#00FF66' : '#FF3344',
+      textShadowColor: answer === trainingQuestions[question].correct
+        ? '#00AA44' : '#FF0000',
+      textShadowRadius: 18,
+      textShadowOffset: {width: 2, height: 4}
+    }}>
+      {answer === trainingQuestions[question].correct
+        ? 'RIGHT' : 'WRONG'}
+    </Text>
+
+    <Animated.Text style={{
+      position: 'absolute',
+      fontSize: 95,
+      fontWeight: '900',
+      color: answer === trainingQuestions[question].correct
+        ? '#66FF99' : '#FF4455',
+      textShadowColor: '#FFFFFF',
+      textShadowRadius: 12,
+      opacity: feedbackShine.interpolate({
+        inputRange: [0, 0.3, 0.6, 1],
+        outputRange: [0, 1, 0.65, 1]
+      }),
+      transform: [{
+        scaleX: answer === trainingQuestions[question].correct
+          ? 1.4 : 2.5
+      }]
+    }}>
+      {answer === trainingQuestions[question].correct
+        ? '✓' : '✕'}
+    </Animated.Text>
+  </Animated.View>
 )}
 
 <Text style={s.heading}>
