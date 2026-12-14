@@ -43,15 +43,51 @@ const [question, setQuestion] = useState(0);
 const [answer, setAnswer] = useState(null);
 const [score, setScore] = useState(0);
 const [total, setTotal] = useState(0);
-  const trainingQuestions = [
-  {hand: 'A♠ A♥', options: [65, 85, 95], correct: 85},
-  {hand: 'K♠ K♥', options: [55, 72, 82], correct: 82},
-  {hand: 'Q♠ Q♥', options: [60, 80, 95], correct: 80},
-  {hand: 'A♠ K♠', options: [45, 67, 90], correct: 67},
-  {hand: '7♠ 7♥', options: [36, 66, 85], correct: 66}
+  const beginnerQuestions = [
+  {hand: 'A♠ A♥', options: [65,85,95], correct: 85},
+  {hand: 'K♠ K♥', options: [55,72,82], correct: 82},
+  {hand: 'Q♠ Q♥', options: [80,60,95], correct: 80},
+  {hand: 'J♠ J♥', options: [45,77,90], correct: 77},
+  {hand: '10♠ 10♥', options: [75,55,95], correct: 75},
+  {hand: '9♠ 9♥', options: [52,85,72], correct: 72},
+  {hand: '8♠ 8♥', options: [69,50,85], correct: 69},
+  {hand: '7♠ 7♥', options: [36,66,85], correct: 66},
+  {hand: 'A♠ K♠', options: [45,67,90], correct: 67},
+  {hand: 'A♠ Q♠', options: [66,45,85], correct: 66}
+];const advancedQuestions = [
+  {hand: 'A♠ A♥', opponents: 2, options: [53,73,93], correct: 73},
+  {hand: 'K♠ K♥', opponents: 2, options: [49,89,69], correct: 69},
+  {hand: 'Q♠ Q♥', opponents: 2, options: [65,45,85], correct: 65},
+  {hand: 'A♠ A♥', opponents: 3, options: [44,64,84], correct: 64},
+  {hand: 'K♠ K♥', opponents: 3, options: [78,38,58], correct: 58},
+  {hand: 'Q♠ Q♥', opponents: 3, options: [53,33,73], correct: 53},
+  {hand: 'J♠ J♥', opponents: 2, options: [42,62,82], correct: 62},
+  {hand: '10♠ 10♥', opponents: 2, options: [78,38,58], correct: 58},
+  {hand: 'A♠ K♠', opponents: 2, options: [30,50,70], correct: 50},
+  {hand: 'A♠ K♠', opponents: 3, options: [39,19,59], correct: 39}
 ];
+
+const proQuestions = [
+  {hand:'A♠ A♥', opponents:3, options:[44,64,84], correct:64},
+  {hand:'K♠ K♥', opponents:3, options:[58,38,78], correct:58},
+  {hand:'Q♠ Q♥', opponents:3, options:[33,73,53], correct:53},
+  {hand:'J♠ J♥', opponents:3, options:[49,29,69], correct:49},
+  {hand:'10♠ 10♥', opponents:3, options:[25,45,65], correct:45},
+  {hand:'9♠ 9♥', opponents:3, options:[62,22,42], correct:42},
+  {hand:'8♠ 8♥', opponents:3, options:[38,58,18], correct:38},
+  {hand:'A♠ K♠', opponents:3, options:[21,41,61], correct:41},
+  {hand:'A♠ Q♠', opponents:3, options:[58,38,18], correct:38},
+  {hand:'7♠ 7♥', opponents:3, options:[55,15,35], correct:35}
+];
+
+const trainingQuestions =
+  level === 'PRO'
+    ? proQuestions
+    : level === 'ADVANCED'
+    ? advancedQuestions
+    : beginnerQuestions;
   const checkAnswer = (value) => {
-  if (answer !== null) return;
+  if (answer !== null || total >= 10) return;
   setAnswer(value);
   setTotal(t => t + 1);
   if (value === trainingQuestions[question].correct) {
@@ -60,9 +96,24 @@ const [total, setTotal] = useState(0);
 };
 
 const nextQuestion = () => {
+  if (total >= 10) return;
   setAnswer(null);
   setQuestion(q => (q + 1) % trainingQuestions.length);
 };
+
+const restartTraining = () => {
+  setQuestion(0);
+  setAnswer(null);
+  setScore(0);
+  setTotal(0);
+};
+
+const trainingRating =
+  score === 10 ? 'POKER MASTER' :
+  score >= 8 ? 'EXCELLENT PLAYER' :
+  score >= 6 ? 'GOOD PLAYER' :
+  score >= 4 ? 'KEEP PRACTICING' :
+  'BEGINNER';
 const toggleSound = () => {
   player.muted = !muted;
   setMuted(!muted);
@@ -241,12 +292,85 @@ useEffect(() => {
 )}
         </View>
 
-        {mode === 'TRAINING' ? (
+        {mode === 'TRAINING' && total >= 10 ? (
+  <View style={s.panel}>
+    <Animated.Text style={{
+      color: '#FFD700',
+      fontSize: 45,
+      textAlign: 'center',
+      textShadowColor: '#FFD700',
+      textShadowRadius: 15,
+      opacity: blink ? 1 : 0.75
+    }}>♛</Animated.Text>
+
+    <Text style={s.heading}>
+      TRAINING COMPLETE
+    </Text>
+
+    <Animated.Text style={{
+      color: '#FFD700',
+      fontSize: 65,
+      fontWeight: '900',
+      textAlign: 'center',
+      marginVertical: 20,
+      textShadowColor: '#B8860B',
+      textShadowRadius: 15,
+      textShadowOffset: {width: 2, height: 4},
+      opacity: shine.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0.75, 1]
+      })
+    }}>
+      {score * 10}%
+    </Animated.Text>
+
+    <Text style={{
+      color: '#00FF66',
+      fontSize: 22,
+      textAlign: 'center',
+      fontWeight: 'bold'
+    }}>
+      CORRECT: {score}/10
+    </Text>
+
+    <Text style={{
+      color: '#FF3333',
+      fontSize: 22,
+      textAlign: 'center',
+      fontWeight: 'bold'
+    }}>
+      WRONG: {10 - score}/10
+    </Text>
+
+    <Text style={{
+      color: '#FFD700',
+      fontSize: 24,
+      fontWeight: '900',
+      textAlign: 'center',
+      marginVertical: 25,
+      textShadowColor: '#FFD700',
+      textShadowRadius: 10
+    }}>
+      {trainingRating}
+    </Text>
+
+    <View style={s.row}>
+      {btn('PLAY AGAIN', true, restartTraining)}
+    </View>
+  </View>
+) : mode === 'TRAINING' ? (
   <View style={s.panel}>
     <Text style={s.heading}>TRAINING MODE</Text>
-
+<View style={s.row}>
+  {['BEGINNER', 'ADVANCED', 'PRO'].map(l =>
+    btn(l, level === l, () => {
+      setLevel(l);
+      restartTraining();
+    })
+  )}
+</View>
 <Text style={s.note}>
-  PREFLOP - VS 1 RANDOM OPPONENT
+  PREFLOP - VS {trainingQuestions[question].opponents || 1} RANDOM OPPONENT(S)
 </Text>
 
 <Text style={{
