@@ -6,6 +6,7 @@ import {
   ImageBackground, Modal
 } from 'react-native';
 import { deck, calculateEquity, bestHand } from './poker';
+import { useAudioPlayer } from 'expo-audio';
 const GOLD = '#D4AF37';
 
 const ranges = {
@@ -35,60 +36,22 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 const [blink, setBlink] = useState(true);
+const player = useAudioPlayer(require('./intro.mp3'));
+const [muted, setMuted] = useState(false);
 const [level, setLevel] = useState('BEGINNER');
 const [question, setQuestion] = useState(0);
 const [answer, setAnswer] = useState(null);
 const [score, setScore] = useState(0);
 const [total, setTotal] = useState(0);
-  const generateQuestions = (difficulty = level) => {
-  const questions = [];
-  const used = new Set();
-
-  while (questions.length < 10) {
-    const pool = [...deck];
-    const a = pool.splice(
-      Math.floor(Math.random() * pool.length), 1
-    )[0];
-    const b = pool[
-      Math.floor(Math.random() * pool.length)
-    ];
-
-    const opponents = 1 + Math.floor(Math.random() * 4);
-    const key = [a, b].sort().join('-') + opponents;
-
-    if (used.has(key)) continue;
-    used.add(key);
-
-    const r = calculateEquity(
-      [a, b], [], opponents, 3000
-    );
-
-    const correct = Math.round(r.win);
-    const gap = difficulty === 'PRO' ? 5 :
-  difficulty === 'ADVANCED' ? 10 : 20;
-
-    const options = correct + gap <= 100 &&
-      correct - gap >= 0
-      ? [correct - gap, correct, correct + gap]
-      : correct < gap
-      ? [correct, correct + gap, correct + gap * 2]
-      : [correct - gap * 2, correct - gap, correct];
-
-    questions.push({
-      hand: cardName(a) + ' ' + cardName(b),
-      opponents,
-      correct,
-      options: options.sort(() => Math.random() - 0.5)
-    });
-  }
-
-  return questions;
-};
-
-const [trainingQuestions, setTrainingQuestions] =
-  useState(() => generateQuestions());
+  const trainingQuestions = [
+  {hand: 'A♠ A♥', options: [65, 85, 95], correct: 85},
+  {hand: 'K♠ K♥', options: [55, 72, 82], correct: 82},
+  {hand: 'Q♠ Q♥', options: [60, 80, 95], correct: 80},
+  {hand: 'A♠ K♠', options: [45, 67, 90], correct: 67},
+  {hand: '7♠ 7♥', options: [36, 66, 85], correct: 66}
+];
   const checkAnswer = (value) => {
-  if (answer !== null || total >= 10) return;
+  if (answer !== null) return;
   setAnswer(value);
   setTotal(t => t + 1);
   if (value === trainingQuestions[question].correct) {
@@ -97,25 +60,16 @@ const [trainingQuestions, setTrainingQuestions] =
 };
 
 const nextQuestion = () => {
-  if (total >= 10) return;
   setAnswer(null);
   setQuestion(q => (q + 1) % trainingQuestions.length);
 };
-
-const restartTraining = () => {
-  setTrainingQuestions(generateQuestions());
-  setQuestion(0);
-  setAnswer(null);
-  setScore(0);
-  setTotal(0);
+const toggleSound = () => {
+  player.muted = !muted;
+  setMuted(!muted);
 };
-
-const trainingRating =
-  score === 10 ? 'POKER MASTER' :
-  score >= 8 ? 'EXCELLENT PLAYER' :
-  score >= 6 ? 'GOOD PLAYER' :
-  score >= 4 ? 'KEEP PRACTICING' :
-  'BEGINNER';
+useEffect(() => {
+  player.play();
+}, []);
 useEffect(() => {
   const timer = setInterval(() => {
     setBlink(v => !v);
@@ -212,6 +166,26 @@ useEffect(() => {
   >
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={s.body}>
+      <TouchableOpacity
+  onPress={toggleSound}
+  style={{
+    position: 'absolute',
+    top: 50,
+    right: 12,
+    zIndex: 99,
+    backgroundColor: '#101010',
+    borderColor: '#D4AF37',
+    borderWidth: 1.5,
+    borderRadius: 20,
+    padding: 8
+  }}>
+  <Text style={{
+    color: '#FFD700',
+    fontSize: 18
+  }}>
+    {muted ? '🔇' : '🔊'}
+  </Text>
+</TouchableOpacity>
        <Animated.Text style={[s.title, {
   fontSize: 36,
   fontWeight: '900',
@@ -267,85 +241,12 @@ useEffect(() => {
 )}
         </View>
 
-        {mode === 'TRAINING' && total >= 10 ? (
-  <View style={s.panel}>
-    <Animated.Text style={{
-      color: '#FFD700',
-      fontSize: 45,
-      textAlign: 'center',
-      textShadowColor: '#FFD700',
-      textShadowRadius: 15,
-      opacity: blink ? 1 : 0.75
-    }}>♛</Animated.Text>
-
-    <Text style={s.heading}>
-      TRAINING COMPLETE
-    </Text>
-
-    <Animated.Text style={{
-      color: '#FFD700',
-      fontSize: 65,
-      fontWeight: '900',
-      textAlign: 'center',
-      marginVertical: 20,
-      textShadowColor: '#B8860B',
-      textShadowRadius: 15,
-      textShadowOffset: {width: 2, height: 4},
-      opacity: shine.interpolate({
-        inputRange: [0, 1],
-        outputRange: [0.75, 1]
-      })
-    }}>
-      {score * 10}%
-    </Animated.Text>
-
-    <Text style={{
-      color: '#00FF66',
-      fontSize: 22,
-      textAlign: 'center',
-      fontWeight: 'bold'
-    }}>
-      CORRECT: {score}/10
-    </Text>
-
-    <Text style={{
-      color: '#FF3333',
-      fontSize: 22,
-      textAlign: 'center',
-      fontWeight: 'bold'
-    }}>
-      WRONG: {10 - score}/10
-    </Text>
-
-    <Text style={{
-      color: '#FFD700',
-      fontSize: 24,
-      fontWeight: '900',
-      textAlign: 'center',
-      marginVertical: 25,
-      textShadowColor: '#FFD700',
-      textShadowRadius: 10
-    }}>
-      {trainingRating}
-    </Text>
-
-    <View style={s.row}>
-      {btn('PLAY AGAIN', true, restartTraining)}
-    </View>
-  </View>
-) : mode === 'TRAINING' ? (
+        {mode === 'TRAINING' ? (
   <View style={s.panel}>
     <Text style={s.heading}>TRAINING MODE</Text>
-<View style={s.row}>
-  {['BEGINNER', 'ADVANCED', 'PRO'].map(l =>
-    btn(l, level === l, () => {
-      setLevel(l);
-      restartTraining();
-    })
-  )}
-</View>
+
 <Text style={s.note}>
-  PREFLOP - VS {trainingQuestions[question].opponents || 1} RANDOM OPPONENT(S)
+  PREFLOP - VS 1 RANDOM OPPONENT
 </Text>
 
 <Text style={{
