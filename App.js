@@ -129,7 +129,17 @@ if (answer !== null || total >= 10) return;
     setScore(s => s + 1);
   }
 };
+useEffect(() => {
+  if (mode !== 'TRAINING' ||
+      answer === null || total >= 10) return;
 
+  const timer = setTimeout(() => {
+    setAnswer(null);
+    setQuestion(q => q + 1);
+  }, 2000);
+
+  return () => clearTimeout(timer);
+}, [answer, total, mode, level, trainingQuestions]);
 const nextQuestion = () => {
   if (total >= 10) return;
   setAnswer(null);
@@ -378,55 +388,154 @@ useEffect(() => {
   {total ? Math.round(score / total * 100) : 0}%
 </Text>
 
-{answer !== null && total < 10 &&
-  btn('NEXT QUESTION', false, nextQuestion)}
-
 {total >= 10 && (
-  <View style={{
-    backgroundColor: '#111111',
-    borderColor: '#FFD700',
-    borderWidth: 3,
-    borderRadius: 20,
-    padding: 20,
-    marginVertical: 15
-  }}>
-    <Text style={s.heading}>
-      TRAINING COMPLETE
-    </Text>
-
-    <Text style={{
-      color: '#FFD700',
-      fontSize: 48,
-      fontWeight: 'bold',
-      textAlign: 'center'
+  <Modal
+    transparent
+    animationType="fade"
+    visible={true}
+    onRequestClose={() => setMode('ALL-IN')}
+  >
+    <View style={{
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.94)',
+      justifyContent: 'center',
+      padding: 14
     }}>
-      {score * 10}%
-    </Text>
+      <View style={{
+        backgroundColor: '#100D05',
+        borderColor: blink ? '#FFF4B0' : '#D4AF37',
+        borderWidth: 4,
+        borderRadius: 28,
+        padding: 18,
+        elevation: 25,
+  shadowOpacity: 1,
+shadowRadius: 25,
+        shadowColor: '#FFD700'
+      }}>
 
-    <Text style={s.heading}>
-      {score === 10 ? '👑 POKER MASTER' :
-       score >= 8 ? '🥇 EXCELLENT PLAYER' :
-       score >= 6 ? '🥈 GOOD PLAYER' :
-       score >= 4 ? '🥉 KEEP TRAINING' :
-       'NEVER GIVE UP'}
-    </Text>
+        <Text style={{
+          fontSize: 44,
+          textAlign: 'center'
+        }}>👑</Text>
 
-    <Text style={s.note}>
-      CORRECT: {score}/10
-    </Text>
+        <Text style={{
+          color: '#FFE680',
+          fontSize: 32,
+          fontWeight: '900',
+          textAlign: 'center',
+          textShadowColor: '#FFAA00',
+          textShadowRadius: 15,
+          textShadowOffset: {width: 2, height: 3}
+        }}>thinkPOKER</Text>
 
-    <Text style={s.note}>
-      WRONG: {10 - score}/10
-    </Text>
+        <Text style={{
+          color: '#FFD700',
+          fontSize: 20,
+          fontWeight: 'bold',
+          textAlign: 'center',
+          marginTop: 15
+        }}>✦ TRAINING COMPLETE ✦</Text>
 
-    {btn('PLAY AGAIN', false, () => {
-      setTrainingQuestions(makeRound(level));
-      setScore(0);
-      setTotal(0);
-      setQuestion(0);
-      setAnswer(null);
-    })}
-  </View>
+        <Text style={{
+          color: level === 'PRO' ? '#FFD700' :
+            level === 'ADVANCED' ? '#E5E5E5' : '#CD7F32',
+          fontSize: 19,
+          fontWeight: 'bold',
+          textAlign: 'center',
+          marginTop: 10
+        }}>{level} LEVEL</Text>
+
+        <Text style={{
+          color: '#FFE45C',
+          fontSize: 86,
+          fontWeight: '900',
+          textAlign: 'center',
+          textShadowColor: '#FFAA00',
+          textShadowRadius: 22,
+          textShadowOffset: {width: 3, height: 5}
+        }}>{score * 10}%</Text>
+
+        <Text style={{
+          color: '#FFD700',
+          fontSize: 22,
+          fontWeight: '900',
+          textAlign: 'center',
+          marginBottom: 20
+        }}>
+          {score === 10 ? '👑 POKER MASTER' :
+           score >= 8 ? '🥇 EXCELLENT PLAYER' :
+           score >= 6 ? '🥈 GOOD PLAYER' :
+           score >= 4 ? '🥉 KEEP TRAINING' :
+           'NEVER GIVE UP'}
+        </Text>
+
+        <View style={{
+          flexDirection: 'row',
+          marginBottom: 20
+        }}>
+          <View style={{
+            flex: 1,
+            backgroundColor: '#003D15',
+            borderColor: '#00FF66',
+            borderWidth: 2,
+            borderRadius: 15,
+            padding: 12,
+            marginRight: 5
+          }}>
+            <Text style={{
+              color: '#00FF66',
+              fontSize: 28,
+              fontWeight: '900',
+              textAlign: 'center'
+            }}>{score}/10</Text>
+            <Text style={{
+              color: '#00FF66',
+              textAlign: 'center'
+            }}>CORRECT</Text>
+          </View>
+
+          <View style={{
+            flex: 1,
+            backgroundColor: '#450000',
+            borderColor: '#FF3333',
+            borderWidth: 2,
+            borderRadius: 15,
+            padding: 12,
+            marginLeft: 5
+          }}>
+            <Text style={{
+              color: '#FF5555',
+              fontSize: 28,
+              fontWeight: '900',
+              textAlign: 'center'
+            }}>{10 - score}/10</Text>
+            <Text style={{
+              color: '#FF5555',
+              textAlign: 'center'
+            }}>WRONG</Text>
+          </View>
+        </View>
+
+        {btn('PLAY AGAIN', true, () => {
+          setTrainingQuestions(makeRound(level));
+          setScore(0);
+          setTotal(0);
+          setQuestion(0);
+          setAnswer(null);
+        })}
+
+        {btn('BACK TO MENU', false, () => {
+          setTrainingQuestions(makeRound(level));
+          setScore(0);
+          setTotal(0);
+          setQuestion(0);
+          setAnswer(null);
+          setMode('ALL-IN');
+        })}
+
+      </View>
+    </View>
+  </Modal>
 )}
 
 <Text style={s.note}>
