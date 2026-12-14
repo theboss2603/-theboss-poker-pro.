@@ -1,0 +1,940 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  SafeAreaView, ScrollView, Text,
+  View, TouchableOpacity, StyleSheet,
+  StatusBar, ActivityIndicator, Animated,
+  ImageBackground, Modal
+} from 'react-native';
+import { deck, calculateEquity, bestHand } from './poker';
+import { useAudioPlayer } from 'expo-audio';
+const GOLD = '#D4AF37';
+
+const ranges = {
+  UTG: '77+, AJs+, KQs, AQo+',
+  MP: '55+, ATs+, KJs+, QJs, AJo+, KQo',
+  CO: '22+, A2s+, K9s+, Q9s+, J9s+, T9s, ATo+, KJo+, QJo',
+  BTN: '22+, A2s+, K5s+, Q8s+, J8s+, T8s+, 98s, 87s, A8o+, KTo+, QTo+, JTo',
+  SB: 'Depends on stack size and opponents actions',
+  BB: 'Depends on raise size and pot odds'
+};
+
+const symbols = {
+  s: '♠', h: '♥', d: '♦', c: '♣'
+};
+
+function cardName(c) {
+  return c[0].replace('T', '10') + symbols[c[1]];
+}
+
+export default function App() {
+  const [mode, setMode] = useState('ALL IN');
+  const [position, setPosition] = useState('UTG');
+  const [opponents, setOpponents] = useState(1);
+  const [stage, setStage] = useState(0);
+  const [cards, setCards] = useState([]);
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+const [blink, setBlink] = useState(true);
+const player = useAudioPlayer(require('./intro.mp3'));
+const [muted, setMuted] = useState(false);
+const [level, setLevel] = useState('BEGINNER');
+const [question, setQuestion] = useState(0);
+const [answer, setAnswer] = useState(null);
+const [score, setScore] = useState(0);
+const [total, setTotal] = useState(0);
+  const trainingQuestions = [
+  {hand: 'A♠ A♥', options: [65, 85, 95], correct: 85},
+  {hand: 'K♠ K♥', options: [55, 72, 82], correct: 82},
+  {hand: 'Q♠ Q♥', options: [60, 80, 95], correct: 80},
+  {hand: 'A♠ K♠', options: [45, 67, 90], correct: 67},
+  {hand: '7♠ 7♥', options: [36, 66, 85], correct: 66}
+];
+  const checkAnswer = (value) => {
+  if (answer !== null) return;
+  setAnswer(value);
+  setTotal(t => t + 1);
+  if (value === trainingQuestions[question].correct) {
+    setScore(s => s + 1);
+  }
+};
+
+const nextQuestion = () => {
+  setAnswer(null);
+  setQuestion(q => (q + 1) % trainingQuestions.length);
+};
+const toggleSound = () => {
+  player.muted = !muted;
+  setMuted(!muted);
+};
+useEffect(() => {
+  player.play();
+}, []);
+useEffect(() => {
+  const timer = setInterval(() => {
+    setBlink(v => !v);
+  }, 600);
+  return () => clearInterval(timer);
+}, []);
+const shine = useRef(new Animated.Value(0)).current;
+
+useEffect(() => {
+  const animation = Animated.loop(
+    Animated.sequence([
+      Animated.timing(shine, {
+        toValue: 1,
+        duration: 1500,
+        useNativeDriver: false
+      }),
+      Animated.timing(shine, {
+        toValue: 0,
+        duration: 1500,
+        useNativeDriver: false
+      })
+    ])
+  );
+  animation.start();
+  return () => animation.stop();
+}, [shine]);  const needed = mode === 'ALL-IN' ? 2 : 2 + stage;
+
+  function reset() {
+    setCards([]);
+    setResult(null);
+    setError('');
+  }
+
+  function selectCard(c) {
+    if (busy) return;
+    setResult(null);
+    setError('');
+    if (cards.includes(c)) {
+      setCards(cards.filter(x => x !== c));
+    } else if (cards.length < needed) {
+      setCards([...cards, c]);
+    }
+  }
+
+  function calculate() {
+    if (busy || cards.length !== needed) return;
+    setBusy(true);
+    setError('');
+    setResult(null);
+
+    setTimeout(() => {
+      try {
+        const r = calculateEquity(
+          cards.slice(0, 2),
+          cards.slice(2),
+          opponents,
+          3000
+        );
+        setResult(r);
+      } catch (e) {
+        setError(e.message);
+      } finally {
+        setBusy(false);
+      }
+    }, 100);
+  }
+  const btn = (label, active, action) => (
+  <Animated.View key={label} style={[
+    s.button,
+    active && s.active,
+    active && {
+      backgroundColor: shine.interpolate({
+        inputRange: [0, 1],
+        outputRange: ['#D4AF37', '#FFF4B0']
+      })
+    }
+  ]}>
+    <TouchableOpacity
+      disabled={busy}
+      onPress={action}>
+      <Text style={[
+        s.gold, active && s.dark
+      ]}>{label}</Text>
+    </TouchableOpacity>
+  </Animated.View>
+);
+
+  return (
+    <SafeAreaView style={s.screen}>
+  <ImageBackground
+    source={require('./backround.png.png')}
+    style={{flex: 1}}
+    resizeMode="cover"
+  >
+      <StatusBar barStyle="light-content" />
+      <ScrollView contentContainerStyle={s.body}>
+      <TouchableOpacity
+  onPress={toggleSound}
+  style={{
+    position: 'absolute',
+    top: 50,
+    right: 12,
+    zIndex: 99,
+    backgroundColor: '#101010',
+    borderColor: '#D4AF37',
+    borderWidth: 1.5,
+    borderRadius: 20,
+    padding: 8
+  }}>
+  <Text style={{
+    color: '#FFD700',
+    fontSize: 18
+  }}>
+    {muted ? '🔇' : '🔊'}
+  </Text>
+</TouchableOpacity>
+       <Animated.Text style={[s.title, {
+  fontSize: 36,
+  fontWeight: '900',
+  letterSpacing: 1,
+  marginTop: 40,
+  color: shine.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#D4AF37', '#FFF4B0']
+  }),
+  textShadowColor: '#B8860B',
+  textShadowRadius: 6,
+  textShadowOffset: {width: 1, height: 3}
+}]}>
+  thinkPOKER
+</Animated.Text>
+    <Animated.Text style={{
+  fontSize: 13,
+  textAlign: 'center',
+  fontWeight: 'bold',
+  letterSpacing: 2,
+  marginBottom: 8,
+  color: shine.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#D4AF37', '#FFF4B0']
+  })
+}}>
+  your poker angel
+</Animated.Text>
+<Text style={{
+  fontSize: 14,
+  textAlign: 'center',
+  marginBottom: 15,
+  fontWeight: '600'
+}}>
+  {'Know your odds, play with confidence'.split('').map((c, i, a) => (
+    <Animated.Text key={i} style={{
+      color: shine.interpolate({
+        inputRange: [i / a.length - 0.15, i / a.length, i / a.length + 0.15],
+        outputRange: ['#C8C8C8', '#FFFFFF', '#C8C8C8'],extrapolate: 'clamp'
+      }),
+      textShadowColor: '#FFFFFF',
+      textShadowRadius: 5,
+      textShadowOffset: {width: 0, height: 0}
+    }}>{c}</Animated.Text>
+  ))}
+</Text>
+ <View style={s.row}>
+          ['ALL-IN', 'EQUITY', 'PREFLOP', 'TRAINING']
+            m => btn(m, mode === m, () => {
+              setMode(m);
+              reset();
+            })
+          )}
+        </View>
+
+        {mode === 'TRAINING' ? (
+  <View style={s.panel}>
+    <Text style={s.heading}>TRAINING MODE</Text>
+
+<Text style={s.note}>
+  PREFLOP - VS 1 RANDOM OPPONENT
+</Text>
+
+<Text style={{
+  color: '#FFD700',
+  fontSize: 42,
+  textAlign: 'center',
+  marginVertical: 20
+}}>
+  {trainingQuestions[question].hand}
+</Text>
+
+<Text style={s.heading}>
+  GUESS THE EQUITY
+</Text>
+
+<View style={s.row}>
+  {trainingQuestions[question].options.map(v =>
+    btn(v + '%', answer === v, () => checkAnswer(v))
+  )}
+</View>
+
+{answer !== null && (
+  <Text style={{
+    color: answer === trainingQuestions[question].correct
+      ? '#00FF66' : '#FF3333',
+    fontSize: 22,
+    textAlign: 'center',
+    marginVertical: 15
+  }}>
+    {answer === trainingQuestions[question].correct
+      ? 'CORRECT!' : 'WRONG!'}
+    {'\n'}
+    {trainingQuestions[question].correct}% EQUITY
+  </Text>
+)}
+
+<Text style={s.heading}>
+  SCORE: {score}/{total}
+</Text>
+
+<Text style={s.result}>
+  {total ? Math.round(score / total * 100) : 0}%
+</Text>
+
+{answer !== null && btn('NEXT QUESTION', false, nextQuestion)}
+
+<Text style={s.note}>
+  For educational and training purposes only.
+</Text>
+  </View>
+) : mode === 'PREFLOP' ? (
+          <View style={s.panel}>
+            <Text style={s.heading}>POSITION</Text>
+            <View style={s.row}>
+              {Object.keys(ranges).map(
+                p => btn(p, position === p,
+                  () => setPosition(p))
+              )}
+            </View>
+            <Text style={s.heading}>
+              RECOMMENDED HANDS
+            </Text>
+            <Text style={s.result}>
+              {ranges[position]}
+            </Text>
+            <Text style={s.note}>
+              Suggested opening ranges.
+              Consider stack size.
+            </Text>
+          </View>
+        ) : (
+          <View style={s.panel}>
+            <Text style={s.heading}>
+              NUMBER OF OPPONENTS
+            </Text>
+            <View style={[s.row, {flexWrap: 'nowrap'}]}>
+  {Array.from({length: 8}, (_, i) => (
+    <TouchableOpacity
+      key={i}
+      disabled={busy}
+      onPress={() => {
+        setOpponents(i + 1);
+        setResult(null);
+      }}
+      style={[
+        s.button,
+        opponents === i + 1 && s.active,
+        {
+          width: '11%',
+          height: 30,
+          padding: 0,
+          alignItems: 'center',
+          justifyContent: 'center'
+        }
+      ]}
+    >
+      <Text style={{
+        color: opponents === i + 1
+          ? '#080808' : GOLD,
+        fontSize: 16,
+        fontWeight: 'bold'
+      }}>{i + 1}</Text>
+    </TouchableOpacity>
+  ))}
+</View>
+
+            {mode === 'EQUITY' && (
+              <View style={s.row}>
+                {[0, 3, 4, 5].map((n, i) =>
+                  btn(
+                    ['PREFLOP', 'FLOP',
+                     'TURN', 'RIVER'][i],
+                    stage === n, () => {
+                      setStage(n);
+                      reset();
+                    }
+                  )
+                )}
+              </View>
+            )}
+
+            <Text style={s.heading}>YOUR CARDS</Text>
+
+<Animated.Text style={[s.result, {
+              color: '#FFFDF5',
+fontWeight: '600',
+textShadowColor: '#FFFFFF',
+textShadowRadius: 8,
+textShadowOffset: {width: 0, height: 0},
+  opacity: cards.length < 2
+    ? shine.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0.65, 1]
+      })
+    : 1
+}]}>
+  {cards.slice(0, 2).map(cardName).join('  ')
+    || 'Choose 2 cards'}
+</Animated.Text>
+
+{mode === 'EQUITY' && stage > 0 && (
+  <>
+    <Text style={s.heading}>BOARD</Text>
+    <Animated.Text style={[s.result, {
+  color: '#FFFDF5',
+fontWeight: '600',
+textShadowColor: '#FFFFFF',
+textShadowRadius: 8,
+textShadowOffset: {width: 0, height: 0},
+      opacity: cards.length < needed
+        ? shine.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0.65, 1]
+          })
+        : 1
+    }]}>
+      {cards.slice(2).map(cardName).join('  ')}
+      {cards.length < needed
+  ? ' Select board cards'
+  : ''}
+    </Animated.Text>
+  </>
+)}
+
+            <View style={{
+  alignSelf: 'center',
+  width: 210,
+  height: 26,
+  borderRadius: 12,
+  borderWidth: 1.5,
+  borderColor: '#FFD700',
+  backgroundColor: '#101010',
+  overflow: 'hidden',
+  justifyContent: 'center',
+  marginVertical: 3,
+  elevation: 5
+}}>
+  <View style={{
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: `${Math.min(100, cards.length / needed * 100)}%`,
+    borderRadius: 10,
+    backgroundColor:
+      cards.length >= needed ? '#00C853' :
+      cards.length / needed >= 0.8 ? '#FFD700' :
+      cards.length / needed >= 0.6 ? '#FFB800' :
+      cards.length / needed >= 0.4 ? '#FF8C00' :
+      '#D50000'
+  }}>
+    <View style={{
+      height: '45%',
+      backgroundColor: '#FFFFFF55',
+      borderTopLeftRadius: 10,
+      borderTopRightRadius: 10
+    }}/>
+  </View>
+  <Text style={{
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    textShadowColor: '#000000',
+    textShadowRadius: 4
+  }}>
+    SELECTED: {cards.length}/{needed}
+  </Text>
+</View>
+ <View style={s.row}>
+            {deck.map(c => (
+  <Animated.View
+    key={c}
+    style={[
+      s.card,
+      cards.includes(c) && s.selected,
+      cards.includes(c) && {
+        backgroundColor: shine.interpolate({
+          inputRange: [0, 1],
+          outputRange: ['#D4AF37', '#FFF4B0']
+        })
+      }
+    ]}>
+    <TouchableOpacity
+      disabled={busy}
+      onPress={() => selectCard(c)}
+      style={{width: '100%', height: '100%',
+        justifyContent: 'center',
+        alignItems: 'center'}}>
+      <Text style={{
+        fontSize: 13,
+        fontWeight: 'bold',
+        color: ['h','d'].includes(c[1])
+          ? '#C62828' : '#111111'
+      }}>
+        {cardName(c)}
+      </Text>
+    </TouchableOpacity>
+  </Animated.View>
+))}
+            </View>
+
+            <View style={s.row}>
+              {btn('RESET', false, reset)}
+              {btn('CALCULATE', true, calculate)}
+            </View>
+
+           {busy && (
+  <View style={{alignItems: 'center', marginVertical: 8}}>
+    <Animated.View style={{
+      width: 46,
+      height: 46,
+      borderRadius: 23,
+      backgroundColor: '#101010',
+      borderWidth: 5,
+      borderColor: '#D4AF37',
+      borderStyle: 'dashed',
+      justifyContent: 'center',
+      alignItems: 'center',
+      elevation: 6,
+      transform: [{
+        rotate: shine.interpolate({
+          inputRange: [0, 1],
+          outputRange: ['0deg', '360deg']
+        })
+      }]
+    }}>
+      <Text style={{
+        color: '#FFD700',
+        fontSize: 25,
+        fontWeight: 'bold'
+      }}>♠</Text>
+    </Animated.View>
+    <Text style={{
+      color: '#D4AF37',
+      fontSize: 10,
+      letterSpacing: 2,
+      marginTop: 5
+    }}>CALCULATING...</Text>
+  </View>
+)} 
+
+            {!!error && (
+              <Text style={s.note}>{error}</Text>
+            )}
+
+            {result && (
+  <Modal transparent animationType="fade"
+    visible={true} onRequestClose={reset}>
+    <View style={{
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.85)',
+      justifyContent: 'center',
+      alignItems: 'center'
+    }}>
+      <Animated.View style={{
+        width: '88%',
+        backgroundColor: '#080808',
+        borderWidth: 3,
+        borderRadius: 25,
+        padding: 25,
+        alignItems: 'center',
+        borderColor: shine.interpolate({
+          inputRange: [0, 1],
+          outputRange: ['#9C7200', '#FFF4B0']
+        }),
+        shadowColor: '#FFD700',
+shadowOpacity: 1,
+shadowRadius: 30,
+shadowOffset: {width: 0, height: 0},
+elevation: 25
+      }}>
+        <Animated.Text style={{
+  fontSize: 24,
+  fontWeight: '900',
+  textAlign: 'center',
+  color: shine.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#D4AF37', '#FFFACD']
+  }),
+  textShadowColor: '#FFD700',
+  textShadowRadius: 15,
+  textShadowOffset: {width: 0, height: 0},
+  transform: [{
+    scale: shine.interpolate({
+      inputRange: [0, 1],
+      outputRange: [1, 1.04]
+    })
+  }]
+}}>♛ thinkPOKER ♛</Animated.Text>
+
+        <Text style={{
+          color: '#FFFFFF',
+          marginTop: 15,
+          letterSpacing: 2,
+          fontSize: 12
+        }}>WIN PROBABILITY</Text>
+
+        <Animated.Text style={{
+          fontSize: 55,
+          fontWeight: '900',
+          color: shine.interpolate({
+            inputRange: [0, 1],
+            outputRange: result.win > 77
+              ? ['#D4AF37', '#FFFACD']
+              : result.win >= 64
+              ? ['#00C853', '#B5FFCF']
+              : ['#D50000', '#FF8888']
+          }),
+          textShadowColor: result.win > 77
+            ? '#FFD700'
+            : result.win >= 64
+            ? '#00FF66' : '#FF2020',
+          textShadowRadius: 15,
+          textShadowOffset: {width: 0, height: 0}
+        }}>
+          {result.win.toFixed(1)} %
+        </Animated.Text>
+
+        <Animated.Text style={{
+          opacity: blink ? 1 : 0.3,
+          fontSize: 21,
+          fontWeight: '900',
+          textAlign: 'center',
+          color: shine.interpolate({
+            inputRange: [0, 1],
+            outputRange: result.win > 77
+              ? ['#D4AF37', '#FFFACD']
+              : result.win >= 64
+              ? ['#00C853', '#B5FFCF']
+              : ['#D50000', '#FF8888']
+          })
+        }}>
+          {result.win > 77 ? '♛ TOP HAND ♛' : ''}
+        </Animated.Text>
+          <View style={{
+  flexDirection: 'row',
+  justifyContent: 'center',
+  marginTop: 15,
+  gap: 6
+}}>
+  <View style={{
+    borderColor: '#D4AF37',
+    borderWidth: 2,
+    borderRadius: 10,
+    padding: 8
+  }}>
+    <Text style={{
+      color: '#FFD700',
+      fontSize: 12,
+      fontWeight: '900'
+    }}>
+      👥 VS {opponents} {opponents === 1 ? 'PLAYER' : 'PLAYERS'}
+    </Text>
+  </View>
+
+  <View style={{
+    borderColor: '#FF2020',
+    borderWidth: 2,
+    borderRadius: 10,
+    padding: 8
+  }}>
+    <Text style={{
+      color: '#FFD700',
+      fontSize: 12,
+      fontWeight: '900'
+    }}>
+      ALL IN - {cards.length === 2 ? 'PREFLOP' :
+      cards.length === 5 ? 'FLOP' :
+      cards.length === 6 ? 'TURN' :
+      cards.length === 7 ? 'RIVER' : '—'}
+    </Text>
+  </View>
+</View>
+      {cards.length >= 5 && (
+  <View>
+    <Text style={{
+      color: '#D4AF37',
+      fontSize: 12,
+      fontWeight: 'bold',
+      letterSpacing: 2,
+      textAlign: 'center',
+      marginTop: 15
+    }}>BOARD</Text>
+
+    <View style={{
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginTop: 8
+    }}>
+      {cards.slice(2).map(c => (
+        <View key={c} style={{
+          backgroundColor: '#FFFDF5',
+          borderColor: '#D4AF37',
+          borderWidth: 2,
+          borderRadius: 8,
+          padding: 6,
+          margin: 2,
+          elevation: 5
+        }}>
+          <Text style={{
+            fontSize: 17,
+            fontWeight: '900',
+            color: ['h', 'd'].includes(c[1])
+              ? '#C62828' : '#101010'
+          }}>{cardName(c)}</Text>
+        </View>
+      ))}
+    </View>
+  </View>
+)}
+<Text style={{
+  color: '#D4AF37',
+  fontSize: 12,
+  fontWeight: 'bold',
+  letterSpacing: 2,
+  marginTop: 18
+}}>YOUR HAND</Text>
+
+<View style={{
+  flexDirection: 'row',
+  justifyContent: 'center',
+  marginTop: 8
+}}>
+  {bestHand(cards).map(c => (
+    <View key={c} style={{
+      backgroundColor: '#FFFDF5',
+      borderColor: '#D4AF37',
+      borderWidth: 2,
+      borderRadius: 8,
+      padding: 6,
+      margin: 2,
+      elevation: 5
+    }}>
+      <Text style={{
+        fontSize: 17,
+        fontWeight: '900',
+        color: ['h', 'd'].includes(c[1])
+          ? '#C62828' : '#101010'
+      }}>{cardName(c)}</Text>
+    </View>
+  ))}
+</View>
+        <Text style={{
+          color: '#FFFDF5',
+          fontSize: 14,
+          fontWeight: '600',
+          marginTop: 20,
+          textShadowColor: '#FFFFFF',
+          textShadowRadius: 5
+        }}>
+          TIE: {result.tie.toFixed(1)} %
+        </Text>
+
+        <Text style={{
+          color: '#FFFDF5',
+          fontSize: 14,
+          fontWeight: '600',
+          marginTop: 5,
+          textShadowColor: '#FFFFFF',
+          textShadowRadius: 5
+        }}>
+          LOSS: {result.loss.toFixed(1)} %
+        </Text>
+
+        <Text style={{
+          color: '#AAAAAA',
+          fontSize: 10,
+          textAlign: 'center',
+          marginTop: 15
+        }}>
+          Result is approximate. Decisions also
+          depend on pot odds.
+        </Text>
+
+        <Animated.View style={{
+  width: '70%',
+  marginTop: 20,
+  borderRadius: 12,
+  borderWidth: 2,
+  borderColor: shine.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#D4AF37', '#FFFFFF']
+  }),
+  backgroundColor: shine.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#D4AF37', '#FFF4B0']
+  }),
+  transform: [{
+    scale: shine.interpolate({
+      inputRange: [0, 1],
+      outputRange: [1, 1.05]
+    })
+  }],
+  shadowColor: '#FFD700',
+  shadowOpacity: 1,
+  shadowRadius: 20,
+  elevation: 12
+}}>
+  <TouchableOpacity
+    onPress={reset}
+    style={{
+  padding: 14,
+  borderRadius: 12,
+  borderWidth: 3,
+  borderTopColor: '#FFF8C6',
+  borderLeftColor: '#FFE680',
+  borderRightColor: '#B8860B',
+  borderBottomColor: '#805000',
+  borderBottomWidth: 7,
+  backgroundColor: '#FFD700'
+}}>
+    <Text style={{
+      color: '#080808',
+      fontWeight: '900',
+      fontSize: 18,
+      textAlign: 'center'
+    }}>RESET</Text>
+  </TouchableOpacity>
+</Animated.View>
+      </Animated.View>
+    </View>
+  </Modal>
+)}
+          </View>
+        )}
+
+        <Text style={s.footer}>♠ ♥ ♣ ♦</Text>
+        <Text style={s.note}>
+          thinkPOKER | Version 1.0
+        </Text>
+      </ScrollView>
+</ImageBackground>
+</SafeAreaView>
+  );
+}
+
+const s = StyleSheet.create({
+  screen: {
+    flex: 1, backgroundColor: '#080808'
+  },
+  body: {
+    padding: 10, paddingTop: 30
+  },
+  logo: {
+    color: GOLD, fontSize: 70,
+    textAlign: 'center'
+  },
+  title: {
+    color: GOLD, fontSize: 34,
+    fontWeight: 'bold', textAlign: 'center'
+  },
+  subtitle: {
+    color: '#FFFFFF', fontSize: 19,
+    letterSpacing: 6, textAlign: 'center',
+    marginBottom: 25
+  },
+  row: {
+    flexDirection: 'row', flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 4, marginVertical: 3
+  },
+  button: {
+  backgroundColor: '#191919',
+  borderWidth: 1,
+  borderTopColor: '#FFF4B0',
+  borderLeftColor: '#D4AF37',
+  borderRightColor: '#A67C00',
+  borderBottomColor: '#806000',
+  borderBottomWidth: 3,
+  borderRadius: 9,
+  padding: 5,
+  elevation: 5,
+  shadowColor: '#D4AF37',
+  shadowOffset: {width: 0, height: 3},
+  shadowOpacity: 0.6,
+  shadowRadius: 4
+},
+active: {
+  backgroundColor: GOLD,
+  borderTopColor: '#FFFACD',
+  borderBottomColor: '#967000'
+},
+  gold: { color: GOLD, fontWeight: 'bold' },
+  dark: { color: '#080808' },
+  panel: {
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    borderColor: GOLD, borderWidth: 1,
+    borderRadius: 16, padding: 6,
+    marginTop: 8
+  },
+  heading: {
+    color: GOLD, fontSize: 15,
+    fontWeight: 'bold',
+    marginVertical: 3, textAlign: 'center'
+  },
+  result: {
+    color: '#FFFFFF', fontSize: 16,
+    lineHeight: 22, textAlign: 'center'
+  },
+  card: {
+  backgroundColor: '#FFFFFF',
+  width: '11%',
+  height: 30,
+  borderRadius: 6,
+  justifyContent: 'center',
+  alignItems: 'center',
+  borderWidth: 1,
+  borderTopColor: '#FFFFFF',
+  borderLeftColor: '#EEEEEE',
+  borderRightColor: '#BBBBBB',
+  borderBottomColor: '#888888',
+  borderBottomWidth: 3,
+  elevation: 4,
+  shadowColor: '#000000',
+  shadowOpacity: 0.6,
+  shadowRadius: 3,
+  shadowOffset: {width: 0, height: 2}
+},
+selected: {
+  backgroundColor: GOLD,
+  borderTopColor: '#FFFACD',
+  borderLeftColor: '#FFDF70',
+  borderRightColor: '#B8860B',
+  borderBottomColor: '#806000'
+},
+  results: {
+  marginTop: 5,
+  borderWidth: 3,
+  borderColor: '#FFD700',
+  borderRadius: 12,
+  padding: 6,
+  shadowColor: '#FFD700',
+  shadowOpacity: 1,
+  shadowRadius: 18,
+  shadowOffset: {width: 0, height: 0},
+  elevation: 15
+},
+  percent: {
+    color: GOLD, fontSize: 27,
+    fontWeight: 'bold', textAlign: 'center'
+  },
+  note: {
+    color: '#AAAAAA', fontSize: 13,
+    textAlign: 'center', marginVertical: 12
+  },
+  footer: {
+    color: GOLD, fontSize: 32,
+    textAlign: 'center', marginTop: 5
+  }
+});
