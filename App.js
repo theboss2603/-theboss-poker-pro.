@@ -43,49 +43,53 @@ const [question, setQuestion] = useState(0);
 const [answer, setAnswer] = useState(null);
 const [score, setScore] = useState(0);
 const [total, setTotal] = useState(0);
-  const beginnerQuestions = [
-  {hand: 'A♠ A♥', options: [65,85,95], correct: 85},
-  {hand: 'K♠ K♥', options: [55,72,82], correct: 82},
-  {hand: 'Q♠ Q♥', options: [80,60,95], correct: 80},
-  {hand: 'J♠ J♥', options: [45,77,90], correct: 77},
-  {hand: '10♠ 10♥', options: [75,55,95], correct: 75},
-  {hand: '9♠ 9♥', options: [52,85,72], correct: 72},
-  {hand: '8♠ 8♥', options: [69,50,85], correct: 69},
-  {hand: '7♠ 7♥', options: [36,66,85], correct: 66},
-  {hand: 'A♠ K♠', options: [45,67,90], correct: 67},
-  {hand: 'A♠ Q♠', options: [66,45,85], correct: 66}
-];const advancedQuestions = [
-  {hand: 'A♠ A♥', opponents: 2, options: [53,73,93], correct: 73},
-  {hand: 'K♠ K♥', opponents: 2, options: [49,89,69], correct: 69},
-  {hand: 'Q♠ Q♥', opponents: 2, options: [65,45,85], correct: 65},
-  {hand: 'A♠ A♥', opponents: 3, options: [44,64,84], correct: 64},
-  {hand: 'K♠ K♥', opponents: 3, options: [78,38,58], correct: 58},
-  {hand: 'Q♠ Q♥', opponents: 3, options: [53,33,73], correct: 53},
-  {hand: 'J♠ J♥', opponents: 2, options: [42,62,82], correct: 62},
-  {hand: '10♠ 10♥', opponents: 2, options: [78,38,58], correct: 58},
-  {hand: 'A♠ K♠', opponents: 2, options: [30,50,70], correct: 50},
-  {hand: 'A♠ K♠', opponents: 3, options: [39,19,59], correct: 39}
-];
+  const generateQuestions = (difficulty = level) => {
+  const questions = [];
+  const used = new Set();
 
-const proQuestions = [
-  {hand:'A♠ A♥', opponents:3, options:[44,64,84], correct:64},
-  {hand:'K♠ K♥', opponents:3, options:[58,38,78], correct:58},
-  {hand:'Q♠ Q♥', opponents:3, options:[33,73,53], correct:53},
-  {hand:'J♠ J♥', opponents:3, options:[49,29,69], correct:49},
-  {hand:'10♠ 10♥', opponents:3, options:[25,45,65], correct:45},
-  {hand:'9♠ 9♥', opponents:3, options:[62,22,42], correct:42},
-  {hand:'8♠ 8♥', opponents:3, options:[38,58,18], correct:38},
-  {hand:'A♠ K♠', opponents:3, options:[21,41,61], correct:41},
-  {hand:'A♠ Q♠', opponents:3, options:[58,38,18], correct:38},
-  {hand:'7♠ 7♥', opponents:3, options:[55,15,35], correct:35}
-];
+  while (questions.length < 10) {
+    const pool = [...deck];
+    const a = pool.splice(
+      Math.floor(Math.random() * pool.length), 1
+    )[0];
+    const b = pool[
+      Math.floor(Math.random() * pool.length)
+    ];
 
-const trainingQuestions =
-  level === 'PRO'
-    ? proQuestions
-    : level === 'ADVANCED'
-    ? advancedQuestions
-    : beginnerQuestions;
+    const opponents = 1 + Math.floor(Math.random() * 4);
+    const key = [a, b].sort().join('-') + opponents;
+
+    if (used.has(key)) continue;
+    used.add(key);
+
+    const r = calculateEquity(
+      [a, b], [], opponents, 3000
+    );
+
+    const correct = Math.round(r.win);
+    const gap = difficulty === 'PRO' ? 5 :
+  difficulty === 'ADVANCED' ? 10 : 20;
+
+    const options = correct + gap <= 100 &&
+      correct - gap >= 0
+      ? [correct - gap, correct, correct + gap]
+      : correct < gap
+      ? [correct, correct + gap, correct + gap * 2]
+      : [correct - gap * 2, correct - gap, correct];
+
+    questions.push({
+      hand: cardName(a) + ' ' + cardName(b),
+      opponents,
+      correct,
+      options: options.sort(() => Math.random() - 0.5)
+    });
+  }
+
+  return questions;
+};
+
+const [trainingQuestions, setTrainingQuestions] =
+  useState(() => generateQuestions());
   const checkAnswer = (value) => {
   if (answer !== null || total >= 10) return;
   setAnswer(value);
@@ -102,6 +106,7 @@ const nextQuestion = () => {
 };
 
 const restartTraining = () => {
+  setTrainingQuestions(generateQuestions());
   setQuestion(0);
   setAnswer(null);
   setScore(0);
@@ -119,7 +124,21 @@ const toggleSound = () => {
   setMuted(!muted);
 };
 useEffect(() => {
+  player.volume = 0;
   player.play();
+
+  let volume = 0;
+
+  const fade = setInterval(() => {
+    volume = Math.min(volume + 0.02, 1);
+    player.volume = volume;
+
+    if (volume >= 1) {
+      clearInterval(fade);
+    }
+  }, 100);
+
+  return () => clearInterval(fade);
 }, []);
 useEffect(() => {
   const timer = setInterval(() => {
