@@ -6,7 +6,6 @@ import {
   ImageBackground, Modal
 } from 'react-native';
 import { deck, calculateEquity, bestHand } from './poker';
-import { useAudioPlayer } from 'expo-audio';
 const GOLD = '#D4AF37';
 
 const ranges = {
@@ -36,8 +35,6 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 const [blink, setBlink] = useState(true);
-const player = useAudioPlayer(require('./intro.mp3'));
-const [muted, setMuted] = useState(false);
 const [level, setLevel] = useState('BEGINNER');
 const [question, setQuestion] = useState(0);
 const [answer, setAnswer] = useState(null);
@@ -119,27 +116,6 @@ const trainingRating =
   score >= 6 ? 'GOOD PLAYER' :
   score >= 4 ? 'KEEP PRACTICING' :
   'BEGINNER';
-const toggleSound = () => {
-  player.muted = !muted;
-  setMuted(!muted);
-};
-useEffect(() => {
-  player.volume = 0;
-  player.play();
-
-  let volume = 0;
-
-  const fade = setInterval(() => {
-    volume = Math.min(volume + 0.02, 1);
-    player.volume = volume;
-
-    if (volume >= 1) {
-      clearInterval(fade);
-    }
-  }, 100);
-
-  return () => clearInterval(fade);
-}, []);
 useEffect(() => {
   const timer = setInterval(() => {
     setBlink(v => !v);
@@ -236,26 +212,6 @@ useEffect(() => {
   >
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={s.body}>
-      <TouchableOpacity
-  onPress={toggleSound}
-  style={{
-    position: 'absolute',
-    top: 50,
-    right: 12,
-    zIndex: 99,
-    backgroundColor: '#101010',
-    borderColor: '#D4AF37',
-    borderWidth: 1.5,
-    borderRadius: 20,
-    padding: 8
-  }}>
-  <Text style={{
-    color: '#FFD700',
-    fontSize: 18
-  }}>
-    {muted ? '🔇' : '🔊'}
-  </Text>
-</TouchableOpacity>
        <Animated.Text style={[s.title, {
   fontSize: 36,
   fontWeight: '900',
