@@ -136,17 +136,35 @@ const makeRound = (selectedLevel) => {
   }
 
   return pool.slice(0, 10).map(([hand, opponents, correct, stage, board]) => {
-    const low = Math.max(0, Math.min(correct - 8, 84));
-    const options = [low, low + 8, low + 16].filter(v => v !== correct);
-    return {
-      hand,
-      opponents,
-      correct,
-      stage,
-      board,
-      options: [correct, ...options.slice(0, 2)]
-        .sort(() => Math.random() - 0.5)
-    };
+    const candidates = [];
+
+for (let v = 0; v <= 100; v++) {
+  const distance = Math.abs(v - correct);
+  if (distance >= 5 && distance <= 20) {
+    candidates.push(v);
+  }
+}
+
+const options = [correct];
+
+while (options.length < 3) {
+  const i = Math.floor(Math.random() * candidates.length);
+  options.push(candidates.splice(i, 1)[0]);
+}
+
+for (let i = options.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [options[i], options[j]] = [options[j], options[i]];
+}
+
+return {
+  hand,
+  opponents,
+  correct,
+  stage,
+  board,
+  options
+};
   });
 };
 
@@ -252,6 +270,20 @@ useEffect(() => {
   const btn = (label, active, action) => (
   <Animated.View key={label} style={[
     s.button,
+    label === 'TRAINING' && !active && {
+  borderColor: '#FFD700',
+  backgroundColor: shine.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#302000', '#B8860B']
+  }),
+  transform: [{
+    scale: shine.interpolate({
+      inputRange: [0, 1],
+      outputRange: [1, 1.06]
+    })
+  }],
+  elevation: 8
+},
     mode === 'TRAINING' &&
 total > 0 && total < 10 &&
 ['BEGINNER', 'ADVANCED', 'PRO'].includes(label) &&
@@ -378,40 +410,54 @@ label !== level && {opacity: 0.3},
     })
   )}
 </View>
-
+<Text style={{
+  color: '#AAAAAA',
+  fontSize: 11,
+  textAlign: 'center',
+  lineHeight: 15,
+  marginVertical: 4
+}}>
+  BEGINNER: 1 opponent{'\n'}
+  ADVANCED: 2 opponents{'\n'}
+  PRO: 2–4 opponents
+</Text>
 <Text style={s.note}>
   QUESTION {Math.min(total + (answer === null ? 1 : 0), 10)} / 10
 </Text>
-          <Text style={{
+ <Text style={{
   textAlign: 'center',
-  marginVertical: 4
+  marginVertical: 5
 }}>
   <Text style={{
-    color: '#D4AF37',
-    fontSize: 12
+    color: '#AAAAAA',
+    fontSize: 11
   }}>SITUATION: </Text>
+
   <Text style={{
     color: blink ? '#FFF4B0' : '#FFD700',
-    fontSize: 24,
+    fontSize: 21,
     fontWeight: '900',
     textShadowColor: '#FFAA00',
     textShadowRadius: 12
   }}>
     {trainingQuestions[question].stage}
   </Text>
-</Text>
-<Text style={{
-  color: blink ? '#FFF4B0' : '#FFD700',
-  fontSize: 36,
-  fontWeight: '900',
-  textAlign: 'center',
-  marginVertical: 4,
-  textShadowColor: '#FFAA00',
-  textShadowRadius: 18,
-  textShadowOffset: {width: 2, height: 3}
-}}>
-  VS {trainingQuestions[question].opponents}
-</Text>
+
+  <Text style={{
+    color: '#D4AF37',
+    fontSize: 14
+  }}> VS </Text>
+
+  <Text style={{
+    color: blink ? '#FFFACD' : '#FFD700',
+    fontSize: 32,
+    fontWeight: '900',
+    textShadowColor: '#FFAA00',
+    textShadowRadius: 18
+  }}>
+    {trainingQuestions[question].opponents}
+  </Text>
+</Text>         
 <Text style={{
   color: '#AAAAAA',
   fontSize: 12,
@@ -420,7 +466,7 @@ label !== level && {opacity: 0.3},
 }}>YOUR CARDS</Text>
 <Text style={{
   color: '#FFD700',
-  fontSize: 42,
+  fontSize: 34,
   textAlign: 'center',
   marginVertical: 3
 }}>
@@ -430,7 +476,7 @@ label !== level && {opacity: 0.3},
   <View>
     <Text style={{
   color: blink ? '#FFF4B0' : '#FFD700',
-  fontSize: 22,
+  fontSize: 19,
   fontWeight: '900',
   textAlign: 'center',
   textShadowColor: '#FFAA00',
@@ -438,7 +484,7 @@ label !== level && {opacity: 0.3},
 }}>BOARD</Text>
     <Text style={{
       color: '#FFD700',
-      fontSize: 28,
+      fontSize: 25,
       fontWeight: 'bold',
       textAlign: 'center',
       marginVertical: 3
@@ -451,14 +497,14 @@ label !== level && {opacity: 0.3},
 )}
 <Text style={{
   color: blink ? '#FFF4B0' : '#FFD700',
-  fontSize: 24,
+  fontSize: 19,
   fontWeight: '900',
   textAlign: 'center',
-  marginVertical: 5,
+  marginVertical: 2,
   textShadowColor: '#FFAA00',
   textShadowRadius: 12
 }}>
-  GUESS %?
+  GUESS %???
 </Text>
 
 <View style={s.row}>
@@ -517,7 +563,15 @@ label !== level && {opacity: 0.3},
 <Text style={s.result}>
   {total ? Math.round(score / total * 100) : 0}%
 </Text>
-
+<View style={s.row}>
+  {btn('RESET', false, () => {
+    setTrainingQuestions(makeRound(level));
+    setQuestion(0);
+    setScore(0);
+    setTotal(0);
+    setAnswer(null);
+  })}
+</View>
 {total >= 10 && (
   <Modal
     transparent
