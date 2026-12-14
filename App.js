@@ -38,7 +38,31 @@ export default function App() {
 const [blink, setBlink] = useState(true);
 const player = useAudioPlayer(require('./intro.mp3'));
 const [muted, setMuted] = useState(false);
+const [level, setLevel] = useState('BEGINNER');
+const [question, setQuestion] = useState(0);
+const [answer, setAnswer] = useState(null);
+const [score, setScore] = useState(0);
+const [total, setTotal] = useState(0);
+  const trainingQuestions = [
+  {hand: 'A♠ A♥', options: [65, 85, 95], correct: 85},
+  {hand: 'K♠ K♥', options: [55, 72, 82], correct: 82},
+  {hand: 'Q♠ Q♥', options: [60, 80, 95], correct: 80},
+  {hand: 'A♠ K♠', options: [45, 67, 90], correct: 67},
+  {hand: '7♠ 7♥', options: [36, 66, 85], correct: 66}
+];
+  const checkAnswer = (value) => {
+  if (answer !== null) return;
+  setAnswer(value);
+  setTotal(t => t + 1);
+  if (value === trainingQuestions[question].correct) {
+    setScore(s => s + 1);
+  }
+};
 
+const nextQuestion = () => {
+  setAnswer(null);
+  setQuestion(q => (q + 1) % trainingQuestions.length);
+};
 const toggleSound = () => {
   player.muted = !muted;
   setMuted(!muted);
@@ -209,7 +233,7 @@ useEffect(() => {
   ))}
 </Text>
  <View style={s.row}>
-          {['ALL-IN', 'EQUITY', 'PREFLOP'].map(
+          ['ALL-IN', 'EQUITY', 'PREFLOP', 'TRAINING']
             m => btn(m, mode === m, () => {
               setMode(m);
               reset();
@@ -217,7 +241,63 @@ useEffect(() => {
           )}
         </View>
 
-        {mode === 'PREFLOP' ? (
+        {mode === 'TRAINING' ? (
+  <View style={s.panel}>
+    <Text style={s.heading}>TRAINING MODE</Text>
+
+<Text style={s.note}>
+  PREFLOP - VS 1 RANDOM OPPONENT
+</Text>
+
+<Text style={{
+  color: '#FFD700',
+  fontSize: 42,
+  textAlign: 'center',
+  marginVertical: 20
+}}>
+  {trainingQuestions[question].hand}
+</Text>
+
+<Text style={s.heading}>
+  GUESS THE EQUITY
+</Text>
+
+<View style={s.row}>
+  {trainingQuestions[question].options.map(v =>
+    btn(v + '%', answer === v, () => checkAnswer(v))
+  )}
+</View>
+
+{answer !== null && (
+  <Text style={{
+    color: answer === trainingQuestions[question].correct
+      ? '#00FF66' : '#FF3333',
+    fontSize: 22,
+    textAlign: 'center',
+    marginVertical: 15
+  }}>
+    {answer === trainingQuestions[question].correct
+      ? 'CORRECT!' : 'WRONG!'}
+    {'\n'}
+    {trainingQuestions[question].correct}% EQUITY
+  </Text>
+)}
+
+<Text style={s.heading}>
+  SCORE: {score}/{total}
+</Text>
+
+<Text style={s.result}>
+  {total ? Math.round(score / total * 100) : 0}%
+</Text>
+
+{answer !== null && btn('NEXT QUESTION', false, nextQuestion)}
+
+<Text style={s.note}>
+  For educational and training purposes only.
+</Text>
+  </View>
+) : mode === 'PREFLOP' ? (
           <View style={s.panel}>
             <Text style={s.heading}>POSITION</Text>
             <View style={s.row}>
