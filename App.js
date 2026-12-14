@@ -342,6 +342,9 @@ useEffect(() => {
 <Text style={s.note}>
   QUESTION {Math.min(total + (answer === null ? 1 : 0), 10)} / 10
 </Text>
+          <Text style={s.heading}>
+  PREFLOP
+</Text>
 <Text style={{
   color: blink ? '#FFF4B0' : '#FFD700',
   fontSize: 36,
@@ -547,9 +550,6 @@ shadowRadius: 25,
   </Modal>
 )}
 
-<Text style={s.note}>
-  For educational and training purposes only.
-</Text>
   </View>
 ) : mode === 'PREFLOP' ? (
           <View style={s.panel}>
