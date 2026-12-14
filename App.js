@@ -233,12 +233,12 @@ useEffect(() => {
   ))}
 </Text>
  <View style={s.row}>
-          ['ALL-IN', 'EQUITY', 'PREFLOP', 'TRAINING']
-            m => btn(m, mode === m, () => {
-              setMode(m);
-              reset();
-            })
-          )}
+        {['ALL-IN', 'EQUITY', 'PREFLOP', 'TRAINING'].map(
+  m => btn(m, mode === m, () => {
+    setMode(m);
+    reset();
+  })
+)}
         </View>
 
         {mode === 'TRAINING' ? (
@@ -813,7 +813,25 @@ elevation: 25
 )}
           </View>
         )}
-
+<Text style={{
+  fontSize: 11,
+  textAlign: 'center',
+  marginTop: 10,
+  marginBottom: 5,
+  fontWeight: '600'
+}}>
+  {'For educational and training purposes only.'.split('').map((c, i, a) => (
+    <Animated.Text key={i} style={{
+      color: shine.interpolate({
+        inputRange: [i / a.length - 0.15, i / a.length, i / a.length + 0.15],
+        outputRange: ['#C8C8C8', '#FFFFFF', '#C8C8C8']
+      }),
+      textShadowColor: '#FFFFFF',
+      textShadowRadius: 5,
+      textShadowOffset: {width: 0, height: 0}
+    }}>{c}</Animated.Text>
+  ))}
+</Text>
         <Text style={s.footer}>♠ ♥ ♣ ♦</Text>
         <Text style={s.note}>
           thinkPOKER | Version 1.0
