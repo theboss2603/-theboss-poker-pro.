@@ -11,7 +11,15 @@
   }
 },
     "orientation": "portrait",
-    "userInterfaceStyle": "dark","plugins": ["expo-iap"],
+    "userInterfaceStyle": "dark","plugins": [
+  "expo-iap",
+  [
+    "react-native-google-mobile-ads",
+    {
+      "androidAppId": "ca-app-pub-1782909549689463~7874638353"
+    }
+  ]
+],
     "ios": {
       "bundleIdentifier": "com.theboss.pokerpro"
     },
