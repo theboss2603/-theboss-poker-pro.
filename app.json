@@ -15,8 +15,11 @@
     "ios": {
       "bundleIdentifier": "com.theboss.pokerpro"
     },
-    "android": {
-      "package": "com.theboss.pokerpro"
+        "android": {
+      "package": "com.theboss.pokerpro",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     }
   }
 }
