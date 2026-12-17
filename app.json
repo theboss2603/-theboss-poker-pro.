@@ -11,7 +11,7 @@
   }
 },
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "dark","plugins": ["expo-iap"],
     "ios": {
       "bundleIdentifier": "com.theboss.pokerpro"
     },
