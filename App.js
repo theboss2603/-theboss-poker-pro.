@@ -3,10 +3,14 @@ import {
   SafeAreaView, ScrollView, Text,
   View, TouchableOpacity, StyleSheet,
   StatusBar, ActivityIndicator, Animated,
-  ImageBackground, Modal
+  ImageBackground, Modal, Platform, AppState
 } from 'react-native';
 import { deck, calculateEquity, bestHand } from './poker';
 import { useAudioPlayer } from 'expo-audio';
+import { useIAP, getAvailablePurchases, finishTransaction } from 'expo-iap';
+import mobileAds, { AdsConsent, BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
+const SKU = { PREMIUM: 'thinkpoker_premium', PRO: 'thinkpoker_pro' };
+const TEST_ADS = true; // Keep true until internal testing is complete.
 const GOLD = '#D4AF37';
 
 const ranges = {
@@ -27,7 +31,69 @@ function cardName(c) {
 }
 
 export default function App() {
-  const [mode, setMode] = useState('ALL IN');
+  const [mode, setMode] = useState('ALL-IN');
+  // Production entitlement must come from verified Google Play purchases.
+  const [plan, setPlan] = useState('FREE');
+  const [upgrade, setUpgrade] = useState(null);
+  const [storeMessage, setStoreMessage] = useState('');
+  const [ownershipReady, setOwnershipReady] = useState(false);
+  const [adsReady, setAdsReady] = useState(false);
+  const [privacyRequired, setPrivacyRequired] = useState(false);
+  const [buying, setBuying] = useState(false);
+  const purchased = p => p.purchaseState === 'purchased' && !!p.purchaseToken && Object.values(SKU).includes(p.productId);
+  const restore = async () => {
+    try {
+      const owned = (await getAvailablePurchases()).filter(purchased);
+      for (const p of owned) {
+        if (!p.isAcknowledgedAndroid) await finishTransaction({purchase: p, isConsumable: false});
+      }
+      setPlan(owned.some(p => p.productId === SKU.PRO) ? 'PRO' : owned.some(p => p.productId === SKU.PREMIUM) ? 'PREMIUM' : 'FREE');
+      setOwnershipReady(true);
+      setStoreMessage('Purchases checked.');
+    } catch (e) { setStoreMessage('Unable to check purchases: ' + e.message); }
+  };
+  const {connected, products, fetchProducts, requestPurchase} = useIAP({
+    onPurchaseSuccess: async p => {
+      try {
+        if (!purchased(p)) { setStoreMessage('Purchase pending or unavailable.'); return; }
+        // Internal test only: production requires server-side token verification.
+        await finishTransaction({purchase: p, isConsumable: false});
+        await restore();
+      } catch (e) { setStoreMessage(e.message); }
+      finally { setBuying(false); }
+    },
+    onPurchaseError: e => { setBuying(false); setStoreMessage(e.message || 'Purchase cancelled.'); }
+  });
+  useEffect(() => {
+    if (!connected || Platform.OS !== 'android') return;
+    fetchProducts({skus: Object.values(SKU), type: 'in-app'}).catch(e => setStoreMessage(e.message));
+    restore();
+    const sub = AppState.addEventListener('change', state => { if (state === 'active') restore(); });
+    return () => sub.remove();
+  }, [connected]);
+  const buy = async p => {
+    if (buying || !connected || !products.some(x => x.id === SKU[p])) { setStoreMessage('Product not available yet.'); return; }
+    setBuying(true);
+    try { await requestPurchase({request: {google: {skus: [SKU[p]]}}, type: 'in-app'}); }
+    catch (e) { setBuying(false); setStoreMessage(e.message); }
+  };
+  const updateConsent = async (privacy = false) => {
+    try {
+      if (privacy) await AdsConsent.showPrivacyOptionsForm();
+      else await AdsConsent.gatherConsent();
+      const info = await AdsConsent.getConsentInfo();
+      setPrivacyRequired(info.privacyOptionsRequirementStatus === 'REQUIRED');
+      setAdsReady(false);
+      if (info.canRequestAds) { await mobileAds().initialize(); setAdsReady(true); }
+    } catch (e) { setAdsReady(false); }
+  };
+  useEffect(() => { if (ownershipReady && plan === 'FREE' && Platform.OS === 'android') updateConsent(); }, [ownershipReady, plan]);
+
+  const canAccess = (required) => ({FREE: 0, PREMIUM: 1, PRO: 2}[plan] >= {FREE: 0, PREMIUM: 1, PRO: 2}[required]);
+  const guard = (required, action) => {
+    if (!canAccess(required)) { setUpgrade(required); return; }
+    action();
+  };
   const [position, setPosition] = useState('UTG');
   const [opponents, setOpponents] = useState(1);
   const [stage, setStage] = useState(0);
@@ -247,6 +313,7 @@ useEffect(() => {
 
   function calculate() {
     if (busy || cards.length !== needed) return;
+    if (mode === 'EQUITY' && !canAccess(stage === 5 ? 'PRO' : 'PREMIUM')) { setUpgrade(stage === 5 ? 'PRO' : 'PREMIUM'); return; }
     setBusy(true);
     setError('');
     setResult(null);
@@ -286,7 +353,7 @@ useEffect(() => {
 },
     mode === 'TRAINING' &&
 total > 0 && total < 10 &&
-['BEGINNER', 'ADVANCED', 'PRO'].includes(label) &&
+['BEGINNER', 'ADVANCED', 'PRO'].includes(label.replace(' 🔒', '')) &&
 label !== level && {opacity: 0.3},
     active && s.active,
     active && {
@@ -300,7 +367,7 @@ label !== level && {opacity: 0.3},
       disabled={busy || (
   mode === 'TRAINING' &&
   total > 0 && total < 10 &&
-  ['BEGINNER', 'ADVANCED', 'PRO'].includes(label)
+  ['BEGINNER', 'ADVANCED', 'PRO'].includes(label.replace(' 🔒', ''))
 )}
       onPress={action}>
       <Text style={[
@@ -385,11 +452,16 @@ label !== level && {opacity: 0.3},
     }}>{c}</Animated.Text>
   ))}
 </Text>
- <View style={s.row}>
+ <Text style={s.heading}>{plan}</Text>
+<View style={s.row}>{btn('UPGRADE', false, () => setUpgrade('PREMIUM'))}</View>
+<View style={s.row}>
         {['ALL-IN', 'EQUITY', 'PREFLOP', 'TRAINING'].map(
-  m => btn(m, mode === m, () => {
-    setMode(m);
-    reset();
+  m => btn(m + (['EQUITY', 'PREFLOP'].includes(m) && !canAccess('PREMIUM') ? ' 🔒' : ''), mode === m, () => {
+    guard(['EQUITY', 'PREFLOP'].includes(m) ? 'PREMIUM' : 'FREE', () => {
+      setMode(m);
+      setStage(0);
+      reset();
+    });
   })
 )}
         </View>
@@ -399,8 +471,9 @@ label !== level && {opacity: 0.3},
     <Text style={s.heading}>TRAINING MODE</Text>
 <View style={s.row}>
   {['BEGINNER', 'ADVANCED', 'PRO'].map(l =>
-    btn(l, level === l, () => {
+    btn(l + (l !== 'BEGINNER' && !canAccess('PREMIUM') ? ' 🔒' : ''), level === l, () => {
      if (total > 0 && total < 10) return;
+      if (l !== 'BEGINNER' && !canAccess('PREMIUM')) { setUpgrade('PREMIUM'); return; }
       setLevel(l);
       setTrainingQuestions(makeRound(l));
       setQuestion(0);
@@ -784,7 +857,7 @@ shadowRadius: 25,
                 {[0, 3, 4, 5].map((n, i) =>
                   btn(
                     ['PREFLOP', 'FLOP',
-                     'TURN', 'RIVER'][i],
+                     'TURN', 'RIVER'][i] + (n === 5 && !canAccess('PRO') ? ' 🔒' : ''),
                     stage === n, () => {
                       setStage(n);
                       reset();
@@ -1258,10 +1331,35 @@ elevation: 25
     }}>{c}</Animated.Text>
   ))}
 </Text>
+        {ownershipReady && plan === 'FREE' && adsReady && <View style={{alignItems: 'center', marginVertical: 8}}>
+          <BannerAd unitId={TEST_ADS ? TestIds.BANNER : 'ca-app-pub-1782909549689463/7683066667'} size={BannerAdSize.BANNER} />
+        </View>}
+        {privacyRequired && btn('PRIVACY OPTIONS', false, () => updateConsent(true))}
         <Text style={s.footer}>♠ ♥ ♣ ♦</Text>
         <Text style={s.note}>
-          thinkPOKER | Version 1.0
+          thinkPOKER | Version 1.1 TEST
         </Text>
+
+<Modal visible={upgrade !== null} transparent animationType="fade" onRequestClose={() => setUpgrade(null)}>
+  <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.94)', justifyContent: 'center', padding: 20}}>
+    <View style={[s.panel, {padding: 20}]}>
+      <Text style={s.title}>♛ thinkPOKER</Text>
+      <Text style={s.heading}>UNLOCK {upgrade}</Text>
+      {['PREMIUM', 'PRO'].map(p => {
+        const product = products.find(x => x.id === SKU[p]);
+        return <View key={p}>
+          <Text style={s.result}>{p} · {product?.displayPrice || (p === 'PRO' ? '€4.99' : '€2.99')}</Text>
+          <Text style={s.note}>{p === 'PRO' ? 'All PREMIUM features plus river.' : 'All training levels, preflop ranges, flop and turn.'}</Text>
+          {!canAccess(p) && btn(buying ? 'PLEASE WAIT' : 'BUY ' + p, false, () => buy(p))}
+        </View>;
+      })}
+      {btn('RESTORE PURCHASES', false, restore)}
+      <Text style={s.note}>{storeMessage}</Text>
+      <Text style={s.note}>Internal test build</Text>
+      {btn('CLOSE', false, () => setUpgrade(null))}
+    </View>
+  </View>
+</Modal>
       </ScrollView>
 </ImageBackground>
 </SafeAreaView>
