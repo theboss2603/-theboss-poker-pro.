@@ -455,15 +455,15 @@ label !== level && {opacity: 0.3},
  <Text style={s.heading}>{plan}</Text>
 <View style={s.row}>{btn('UPGRADE', false, () => setUpgrade('PREMIUM'))}</View>
 <View style={s.row}>
-        {['ALL-IN', 'EQUITY', 'PREFLOP', 'TRAINING'].map(
-  m => btn(m + (['EQUITY', 'PREFLOP'].includes(m) && !canAccess('PREMIUM') ? ' 🔒' : ''), mode === m, () => {
-    guard(['EQUITY', 'PREFLOP'].includes(m) ? 'PREMIUM' : 'FREE', () => {
-      setMode(m);
-      setStage(0);
-      reset();
-    });
-  })
-)}
+                {['ALL-IN', 'EQUITY', 'PREFLOP', 'TRAINING'].map(
+          m => btn(m + (m === 'PREFLOP' && !canAccess('PREMIUM') ? ' 🔒' : ''), mode === m, () => {
+            guard(m === 'PREFLOP' ? 'PREMIUM' : 'FREE', () => {
+              setMode(m);
+              setStage(0);
+              reset();
+            });
+          })
+        )}
         </View>
 
         {mode === 'TRAINING' ? (
@@ -857,7 +857,7 @@ shadowRadius: 25,
                 {[0, 3, 4, 5].map((n, i) =>
                   btn(
                     ['PREFLOP', 'FLOP',
-                     'TURN', 'RIVER'][i] + (n === 5 && !canAccess('PRO') ? ' 🔒' : ''),
+                     'TURN', 'RIVER'][i] + (!canAccess(n === 5 ? 'PRO' : 'PREMIUM') ? ' 🔒' : ''),
                     stage === n, () => {
                       setStage(n);
                       reset();
