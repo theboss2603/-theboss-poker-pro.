@@ -2,7 +2,7 @@
   "expo": {
     "name": "thinkPOKER ",
     "slug": "theboss-poker-pro",
-    "version": "1.0.1", 
+    "version": "1.0.2",
     "icon": "./icon.png",
 "owner": "theboss2603",
 "extra": {
@@ -24,6 +24,7 @@
       "bundleIdentifier": "com.theboss.pokerpro"
     },
         "android": {
+          "versionCode": 2,
       "package": "com.theboss.pokerpro",
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
