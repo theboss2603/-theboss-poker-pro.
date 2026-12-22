@@ -31,7 +31,7 @@ function cardName(c) {
 }
 
 export default function App() {
-  const [mode, setMode] = useState('ALL-IN');
+  const [mode, setMode] = useState('EQUITY');
   // Production entitlement must come from verified Google Play purchases.
   const [plan, setPlan] = useState('FREE');
   const [upgrade, setUpgrade] = useState(null);
@@ -292,7 +292,7 @@ useEffect(() => {
   );
   animation.start();
   return () => animation.stop();
-}, [shine]);  const needed = mode === 'ALL-IN' ? 2 : 2 + stage;
+}, [shine]);  const needed = 2 + stage;
 
   function reset() {
     setCards([]);
@@ -313,7 +313,7 @@ useEffect(() => {
 
   function calculate() {
     if (busy || cards.length !== needed) return;
-    if (mode === 'EQUITY' && !canAccess(stage === 5 ? 'PRO' : 'PREMIUM')) { setUpgrade(stage === 5 ? 'PRO' : 'PREMIUM'); return; }
+    if (mode === 'EQUITY' && stage !== 0 && !canAccess(stage === 5 ? 'PRO' : 'PREMIUM')) { setUpgrade(stage === 5 ? 'PRO' : 'PREMIUM'); return; }
     setBusy(true);
     setError('');
     setResult(null);
@@ -455,7 +455,7 @@ label !== level && {opacity: 0.3},
  <Text style={s.heading}>{plan}</Text>
 <View style={s.row}>{btn('UPGRADE', false, () => setUpgrade('PREMIUM'))}</View>
 <View style={s.row}>
-                {['ALL-IN', 'EQUITY', 'PREFLOP', 'TRAINING'].map(
+                {['EQUITY', 'PREFLOP', 'TRAINING'].map(
           m => btn(m + (m === 'PREFLOP' && !canAccess('PREMIUM') ? ' 🔒' : ''), mode === m, () => {
             guard(m === 'PREFLOP' ? 'PREMIUM' : 'FREE', () => {
               setMode(m);
@@ -650,7 +650,7 @@ label !== level && {opacity: 0.3},
     transparent
     animationType="fade"
     visible={true}
-    onRequestClose={() => setMode('ALL-IN')}
+    onRequestClose={() => setMode('EQUITY')}
   >
     <View style={{
       flex: 1,
@@ -787,7 +787,7 @@ shadowRadius: 25,
           setTotal(0);
           setQuestion(0);
           setAnswer(null);
-          setMode('ALL-IN');
+          setMode('EQUITY');
         })}
 
       </View>
@@ -856,8 +856,8 @@ shadowRadius: 25,
               <View style={s.row}>
                 {[0, 3, 4, 5].map((n, i) =>
                   btn(
-                    ['PREFLOP', 'FLOP',
-                     'TURN', 'RIVER'][i] + (!canAccess(n === 5 ? 'PRO' : 'PREMIUM') ? ' 🔒' : ''),
+                    ['ALL-IN', 'FLOP',
+                     'TURN', 'RIVER'][i] + (n !== 0 && !canAccess(n === 5 ? 'PRO' : 'PREMIUM') ? ' 🔒' : ''),
                     stage === n, () => {
                       setStage(n);
                       reset();
@@ -990,7 +990,7 @@ textShadowOffset: {width: 0, height: 0},
 
             <View style={s.row}>
               {btn('RESET', false, reset)}
-              {btn('CALCULATE', true, calculate)}
+              {btn('CALCULATE' + (stage !== 0 && !canAccess(stage === 5 ? 'PRO' : 'PREMIUM') ? ' 🔒' : ''), true, calculate)}
             </View>
 
            {busy && (
