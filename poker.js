@@ -128,6 +128,19 @@ export function calculateEquity(
     c => !known.includes(c)
   );
 
+  // Exact enumeration on the river against one uniformly random opponent.
+  if (board.length === 5 && opponents === 1) {
+    const mine = evaluate([...hero, ...board]);
+    let win = 0, tie = 0, loss = 0;
+    for (let i = 0; i < remaining.length; i++) {
+      for (let j = i + 1; j < remaining.length; j++) {
+        const other = evaluate([remaining[i], remaining[j], ...board]);
+        if (mine > other) win++; else if (mine === other) tie++; else loss++;
+      }
+    }
+    const n = win + tie + loss;
+    return {win: 100*win/n, tie: 100*tie/n, loss: 100*loss/n, equity: 100*(win+tie/2)/n};
+  }
   let wins = 0;
   let ties = 0;
   let losses = 0;

@@ -34,6 +34,7 @@ export default function App() {
   const [mode, setMode] = useState('EQUITY');
   // Production entitlement must come from verified Google Play purchases.
   const [plan, setPlan] = useState('FREE');
+  const [demo, setDemo] = useState(false);
   const [upgrade, setUpgrade] = useState(null);
   const [storeMessage, setStoreMessage] = useState('');
   const [ownershipReady, setOwnershipReady] = useState(false);
@@ -89,7 +90,7 @@ export default function App() {
   };
   useEffect(() => { if (ownershipReady && plan === 'FREE' && Platform.OS === 'android') updateConsent(); }, [ownershipReady, plan]);
 
-  const canAccess = (required) => ({FREE: 0, PREMIUM: 1, PRO: 2}[plan] >= {FREE: 0, PREMIUM: 1, PRO: 2}[required]);
+  const canAccess = (required) => ({FREE: 0, PREMIUM: 1, PRO: 2}[demo ? 'PRO' : plan] >= {FREE: 0, PREMIUM: 1, PRO: 2}[required]);
   const guard = (required, action) => {
     if (!canAccess(required)) { setUpgrade(required); return; }
     action();
@@ -452,7 +453,8 @@ label !== level && {opacity: 0.3},
     }}>{c}</Animated.Text>
   ))}
 </Text>
- <Text style={s.heading}>{plan}</Text>
+ <Text style={s.heading}>{demo ? 'PRO DEMO · NO PURCHASE' : plan}</Text>
+{demo && btn('EXIT DEMO', false, () => { setDemo(false); setMode('EQUITY'); setStage(0); reset(); setLevel('BEGINNER'); setTrainingQuestions(makeRound('BEGINNER')); setQuestion(0); setScore(0); setTotal(0); setAnswer(null); })}
 <View style={s.row}>{btn('UPGRADE', false, () => setUpgrade('PREMIUM'))}</View>
 <View style={s.row}>
                 {['EQUITY', 'PREFLOP', 'TRAINING'].map(
@@ -1082,27 +1084,27 @@ elevation: 25
           marginTop: 15,
           letterSpacing: 2,
           fontSize: 12
-        }}>WIN PROBABILITY</Text>
+        }}>EQUITY</Text>
 
         <Animated.Text style={{
           fontSize: 55,
           fontWeight: '900',
           color: shine.interpolate({
             inputRange: [0, 1],
-            outputRange: result.win > 77
+            outputRange: result.equity > 77
               ? ['#D4AF37', '#FFFACD']
-              : result.win >= 64
+              : result.equity >= 64
               ? ['#00C853', '#B5FFCF']
               : ['#D50000', '#FF8888']
           }),
-          textShadowColor: result.win > 77
+          textShadowColor: result.equity > 77
             ? '#FFD700'
-            : result.win >= 64
+            : result.equity >= 64
             ? '#00FF66' : '#FF2020',
           textShadowRadius: 15,
           textShadowOffset: {width: 0, height: 0}
         }}>
-          {result.win.toFixed(1)} %
+          {result.equity.toFixed(1)} %
         </Animated.Text>
 
         <Animated.Text style={{
@@ -1112,14 +1114,14 @@ elevation: 25
           textAlign: 'center',
           color: shine.interpolate({
             inputRange: [0, 1],
-            outputRange: result.win > 77
+            outputRange: result.equity > 77
               ? ['#D4AF37', '#FFFACD']
-              : result.win >= 64
+              : result.equity >= 64
               ? ['#00C853', '#B5FFCF']
               : ['#D50000', '#FF8888']
           })
         }}>
-          {result.win > 77 ? '♛ TOP HAND ♛' : ''}
+          {result.equity > 77 ? '♛ TOP HAND ♛' : ''}
         </Animated.Text>
           <View style={{
   flexDirection: 'row',
@@ -1237,7 +1239,7 @@ elevation: 25
           textShadowColor: '#FFFFFF',
           textShadowRadius: 5
         }}>
-          TIE: {result.tie.toFixed(1)} %
+          WIN: {result.win.toFixed(1)} % · TIE: {result.tie.toFixed(1)} %
         </Text>
 
         <Text style={{
@@ -1337,7 +1339,7 @@ elevation: 25
         {privacyRequired && btn('PRIVACY OPTIONS', false, () => updateConsent(true))}
         <Text style={s.footer}>♠ ♥ ♣ ♦</Text>
         <Text style={s.note}>
-          thinkPOKER | Version 1.1 TEST
+          thinkPOKER | Version 1.1.0 TEST
         </Text>
 
 <Modal visible={upgrade !== null} transparent animationType="fade" onRequestClose={() => setUpgrade(null)}>
@@ -1350,9 +1352,10 @@ elevation: 25
         return <View key={p}>
           <Text style={s.result}>{p} · {product?.displayPrice || (p === 'PRO' ? '€4.99' : '€2.99')}</Text>
           <Text style={s.note}>{p === 'PRO' ? 'All PREMIUM features plus river.' : 'All training levels, preflop ranges, flop and turn.'}</Text>
-          {!canAccess(p) && btn(buying ? 'PLEASE WAIT' : 'BUY ' + p, false, () => buy(p))}
+          {({FREE: 0, PREMIUM: 1, PRO: 2}[plan] < {PREMIUM: 1, PRO: 2}[p]) && btn(buying ? 'PLEASE WAIT' : 'BUY ' + p, false, () => buy(p))}
         </View>;
       })}
+      {!demo && btn('TRY INTERACTIVE PRO DEMO', false, () => { setDemo(true); setUpgrade(null); })}
       {btn('RESTORE PURCHASES', false, restore)}
       <Text style={s.note}>{storeMessage}</Text>
       <Text style={s.note}>Internal test build</Text>
